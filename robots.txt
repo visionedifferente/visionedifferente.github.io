@@ -1,2 +1,2 @@
 User-agent: *
-Sitemap: https://visionedifferente.com/sitemap.xml
+Sitemap: https://www.visionedifferente.com/sitemap.xml
