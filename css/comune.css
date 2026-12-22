@@ -1,0 +1,73 @@
+/* Stile comune di visionedifferente e atlantico.
+   Qui stanno solo le regole condivise: caratteri, colori, smussi, movimento, scale layout, pulsanti, piede.
+   Per cambiare aspetto a tutto, si cambia qui. */
+@font-face{font-family:"Inter";src:url("/assets/font/inter.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("/assets/font/jetbrains-mono.woff2") format("woff2");font-weight:400 600;font-display:swap}
+
+:root{
+  /* colori */
+  --ink:#1c1c1b; --soft:#66635e; --faint:#8b877f; --line:#e2e0db; --bg:#ffffff;
+  --arancio:#ec6608; --carta:#efeeeb; --schermo:#e6e5e2;
+  /* smussi */
+  --r-s:calc(8rem/16); --r-l:1rem; --r-tondo:999px;
+  /* movimento: una curva, tre durate */
+  --curva:cubic-bezier(.3,.9,.25,1); --t1:.16s; --t2:.42s; --t3:.9s;
+  /* caratteri */
+  --sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  /* corpi: crescono con lo schermo, mai sotto 13 px */
+  --c-mini:max(13px,.8125rem); --c-testo:max(14px,1rem); --c-lungo:max(15px,1.125rem);
+  --c-medio:1.625rem; --c-titolo:2.75rem;
+}
+
+/* ---------- scale layout ----------
+   1 rem = 16 px sull'impaginato di base; tutto è in rem, quindi tutto cresce in proporzione.
+   Tre impaginati: computer 1440, tablet 834, telefono 390. */
+html{font-size:calc(100vw/1440*16)}
+@media (min-width:2560px){html{font-size:28.4px}}
+@media (max-width:1023px){html{font-size:calc(100vw/834*16)}}
+@media (max-width:600px){html{font-size:calc(100vw/390*16)}}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;color:var(--ink)}
+body{font-family:var(--sans);font-size:var(--c-testo);line-height:1.45;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+h1,h2,p,figure,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+::selection{background:var(--arancio);color:var(--ink)}
+:focus-visible{outline:2px solid var(--arancio);outline-offset:3px;border-radius:4px}
+
+/* titoli «Nero. Grigio.» */
+h1{font-size:var(--c-titolo);font-weight:600;letter-spacing:-.03em;line-height:1.06}
+h1 span{color:var(--faint)}
+.etichetta{font-family:var(--mono);font-size:var(--c-mini);letter-spacing:.02em}
+.pallino{display:inline-block;width:.7em;height:.7em;border-radius:50%;background:var(--arancio);flex:none}
+.marchio{font-weight:500;letter-spacing:-.02em}
+
+/* pulsanti */
+.btn-pieno{display:inline-block;background:var(--ink);color:#fff;padding:.875rem 1.5rem;border-radius:var(--r-s);font-weight:500;transition:background var(--t1)}
+.btn-pieno:hover,.btn-pieno:active{background:var(--arancio);color:var(--ink)}
+
+/* grassetto al passaggio senza spostare i vicini */
+[data-testo]{display:inline-flex;flex-direction:column;transition:color var(--t1)}
+[data-testo]::after{content:attr(data-testo);font-weight:600;height:0;visibility:hidden;overflow:hidden;user-select:none;pointer-events:none}
+@media (hover:hover){[data-testo]:hover{font-weight:600}}
+
+/* lingua */
+.lingue{display:flex;gap:.25rem;font-family:var(--mono);font-size:var(--c-mini)}
+.lingue a{padding:.375rem;color:var(--faint)}
+.lingue a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--arancio);text-decoration-thickness:2px;text-underline-offset:.3em}
+
+/* piede arancione */
+.piede{background:var(--arancio);color:var(--ink);margin-top:6rem;padding:2.5rem 2.5rem 2rem;font-size:max(13px,.875rem)}
+.piede-dentro{display:grid;grid-template-columns:1.7fr 1fr 1fr auto;gap:2rem}
+.piede .marchio{font-size:1.25rem;margin-bottom:.375rem}
+.piede .etichetta{margin-bottom:.625rem}
+.piede li{margin-bottom:.375rem;overflow-wrap:anywhere}
+@media (max-width:1023px){.piede-dentro{grid-template-columns:1fr 1fr auto}.piede-marchio{grid-column:1/-1}}
+@media (max-width:600px){.piede{padding:2rem 1.25rem 7rem;margin-top:4rem}.piede-dentro{grid-template-columns:1fr 1fr;gap:1.75rem 1.25rem}.piede-dentro>div:last-child{grid-column:1/-1}.piede li{margin-bottom:.625rem}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

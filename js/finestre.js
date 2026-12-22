@@ -1,0 +1,178 @@
+// La scrivania: ogni indirizzo del sito è una pagina vera; qui i link la aprono come finestra senza ricaricare.
+(() => {
+  "use strict";
+  const casa = document.getElementById("finestre"), base = document.documentElement.lang === "en" ? "/en" : "";
+  const VUOTA = base + "/scrivania/", grande = matchMedia("(min-width:1024px)"), largo = matchMedia("(min-width:601px)");
+  const inArrivo = new Map(); let z = 10, passo = 0;
+  const tutte = () => [...casa.querySelectorAll(".finestra:not(.via)")];
+  const cima = () => tutte().sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+  const trova = p => tutte().find(f => f.dataset.percorso === p);
+
+  function segna() {
+    const f = cima();
+    tutte().forEach(x => x.classList.toggle("attiva", x === f));
+    const p = f ? f.dataset.percorso : VUOTA;
+    document.title = f ? `${f.dataset.titolo} — visionedifferente` : "visionedifferente";
+    document.querySelectorAll(".menu a").forEach(a => {
+      const sez = f && f.classList.contains("scheda") ? base + "/progetti/" : p;
+      a.getAttribute("href") === sez ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+    });
+    const nudo = base ? p.slice(base.length) : p;
+    document.querySelectorAll(".barra [data-lingua]").forEach(a => { a.href = (a.dataset.lingua === "en" ? "/en" : "") + nudo; });
+  }
+  function davanti(f, indirizzo = true) {
+    if (cima() !== f) f.style.zIndex = ++z;
+    if (indirizzo && location.pathname !== f.dataset.percorso) history.pushState({}, "", f.dataset.percorso);
+    segna();
+  }
+  function sposta(f, x, y) {
+    const W = casa.clientWidth, H = casa.clientHeight;
+    f.style.left = Math.min(W - 120, Math.max(120 - f.offsetWidth, x)) + "px";
+    f.style.top = Math.min(H - 60, Math.max(0, y)) + "px";
+  }
+  function trascina(el, inizio, muovi, fine) {
+    el.addEventListener("pointerdown", ev => {
+      if (ev.button || ev.target.closest(".tasto") || inizio(ev) === false) return;
+      const x0 = ev.clientX, y0 = ev.clientY;
+      const m = e => { if (e.pointerId === ev.pointerId) muovi(e.clientX - x0, e.clientY - y0, e); };
+      const s = e => {
+        if (e.pointerId !== ev.pointerId) return;
+        removeEventListener("pointermove", m); removeEventListener("pointerup", s); removeEventListener("pointercancel", s); fine && fine();
+      };
+      addEventListener("pointermove", m); addEventListener("pointerup", s); addEventListener("pointercancel", s);
+    });
+  }
+  function prepara(f) {
+    f.style.zIndex = ++z;
+    f.addEventListener("pointerdown", ev => { if (cima() !== f && !ev.target.closest("a")) davanti(f); });
+    let x, y, w, h;
+    const libera = () => grande.matches && !f.classList.contains("intera");
+    trascina(f.querySelector(".finestra-testa"), ev => { if (!libera()) return false; ev.preventDefault(); x = f.offsetLeft; y = f.offsetTop; }, (dx, dy) => sposta(f, x + dx, y + dy));
+    trascina(f.querySelector(".maniglia"), ev => { if (!libera()) return false; ev.preventDefault(); w = f.offsetWidth; h = f.offsetHeight; }, (dx, dy) => {
+      f.style.width = Math.min(casa.clientWidth - f.offsetLeft, Math.max(480, w + dx)) + "px"; f.style.height = Math.min(casa.clientHeight - f.offsetTop, Math.max(300, h + dy)) + "px";
+    });
+    const allarga = () => { if (largo.matches) f.classList.toggle("intera"); };
+    f.querySelector(".allarga").addEventListener("click", allarga);
+    f.querySelector(".finestra-testa").addEventListener("dblclick", ev => { if (!ev.target.closest(".tasto")) allarga(); });
+    VD.lottieIn(f); VD.giro(f);
+  }
+  function chiudi(f, indirizzo = true) {
+    if (!f || f.classList.contains("via")) return;
+    f.classList.add("via"); f.style.pointerEvents = "none";
+    const via = () => f.remove();
+    if (VD.fermo) via(); else f.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(1rem) scale(.97)" }], { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = via;
+    const n = cima();
+    if (indirizzo) history.pushState({}, "", n ? n.dataset.percorso : VUOTA);
+    segna(); if (n) n.focus({ preventScroll: true });
+  }
+  function entra(f, da) {
+    if (VD.fermo) return;
+    const r = f.getBoundingClientRect();
+    if (da && da.width) {
+      f.animate([{ transform: `translate(${da.left - r.left}px,${da.top - r.top}px) scale(${da.width / r.width},${da.height / r.height})`, transformOrigin: "0 0", opacity: .2 }, { opacity: 1, offset: .45 }, { transform: "none", transformOrigin: "0 0", opacity: 1 }], { duration: 460, easing: VD.CURVA });
+    } else f.animate([{ opacity: 0, transform: "translateY(1.5rem) scale(.98)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: VD.CURVA });
+  }
+  async function prendi(p) {
+    if (inArrivo.has(p)) return inArrivo.get(p);
+    const lavoro = (async () => {
+      const r = await fetch(p); if (!r.ok) throw new Error(r.status);
+      const f = new DOMParser().parseFromString(await r.text(), "text/html").querySelector(".finestra");
+      if (!f) throw new Error("senza finestra");
+      return document.adoptNode(f);
+    })();
+    inArrivo.set(p, lavoro);
+    try { return await lavoro; } finally { inArrivo.delete(p); }
+  }
+  async function apri(p, { da, inveceDi, indirizzo = true } = {}) {
+    const c = trova(p);
+    if (c) { davanti(c, indirizzo); c.focus({ preventScroll: true }); return; }
+    if (inArrivo.has(p)) return;
+    const attesa = document.createElement("div"); attesa.className = "attesa";
+    const timer = setTimeout(() => { document.body.append(attesa); VD.lottie(attesa, "carica", true); }, 350);
+    let f;
+    try { f = await prendi(p); } catch { location.href = p; return; } finally { clearTimeout(timer); attesa.remove(); }
+    if (inveceDi && inveceDi.isConnected) {
+      f.style.cssText = inveceDi.style.cssText; f.classList.toggle("intera", inveceDi.classList.contains("intera"));
+      inveceDi.replaceWith(f); prepara(f); if (!VD.fermo) f.querySelector(".finestra-corpo").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+    } else {
+      casa.append(f);
+      if (grande.matches && tutte().length > 1) { passo = passo % 3 + 1; const u = parseFloat(getComputedStyle(document.documentElement).fontSize); f.style.left = f.offsetLeft + passo * 2 * u + "px"; f.style.top = f.offsetTop + passo * 1.25 * u + "px"; f.style.height = casa.clientHeight - f.offsetTop - u * 1.25 + "px"; }
+      prepara(f); entra(f, da);
+    }
+    davanti(f, indirizzo); f.focus({ preventScroll: true });
+  }
+
+  let saltaClic = false;
+  document.addEventListener("click", ev => {
+    const menu = document.querySelector(".pallino-menu");
+    if (menu.open && !ev.target.closest("summary")) menu.open = false;
+    const a = ev.target.closest("a"); if (!a) return;
+    if (saltaClic && a.classList.contains("foglio")) { ev.preventDefault(); return; }
+    if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || a.origin !== location.origin || a.closest(".lingue") || "fuori" in a.dataset) return;
+    ev.preventDefault();
+    if (a.classList.contains("chiudi")) return chiudi(a.closest(".finestra"));
+    if (a.pathname === VUOTA) { tutte().forEach(f => chiudi(f, false)); if (location.pathname !== VUOTA) history.pushState({}, "", VUOTA); return segna(); }
+    const im = a.querySelector("img");
+    apri(a.pathname, { da: im && im.getBoundingClientRect(), inveceDi: "stessa" in a.dataset ? a.closest(".finestra") : null });
+  });
+  addEventListener("popstate", () => {
+    if (LENTE.aperta()) LENTE.chiudi();
+    if (location.pathname === VUOTA) { tutte().forEach(f => chiudi(f, false)); segna(); } else apri(location.pathname, { indirizzo: false });
+  });
+  addEventListener("keydown", ev => { if (ev.key === "Escape") { if (LENTE.aperta()) LENTE.chiudi(); else if (tutte().length) chiudi(cima()); } });
+  // cambiando impaginato, le posizioni date a mano non valgono più
+  grande.addEventListener("change", () => { tutte().forEach(f => { ["left", "top", "width", "height"].forEach(k => { f.style[k] = ""; }); }); document.querySelectorAll(".foglio").forEach(g => { g.style.left = g.style.top = ""; }); });
+
+  // i fogli sulla scrivania si spostano
+  document.querySelectorAll(".foglio").forEach(g => {
+    let x, y, mosso;
+    trascina(g, ev => { if (!grande.matches) return false; x = g.offsetLeft; y = g.offsetTop; mosso = false; saltaClic = false; }, (dx, dy) => {
+      if (!mosso && Math.hypot(dx, dy) < 6) return;
+      if (!mosso) { mosso = true; saltaClic = true; ricorda(); g.classList.add("presa"); g.style.zIndex = ++passoFoglio; }
+      const p = g.offsetParent;
+      g.style.left = Math.max(-g.offsetWidth / 2, Math.min(p.clientWidth - g.offsetWidth / 2, x + dx)) + "px";
+      g.style.top = Math.max(0, Math.min(p.clientHeight - 40, y + dy)) + "px";
+    }, () => { g.classList.remove("presa"); setTimeout(() => { saltaClic = false; }, 0); });
+  });
+  let passoFoglio = 1;
+
+  // l'invito a trascinare: una volta per visita, finché non si è spostato un foglio da soli
+  function ricorda() { try { localStorage.setItem("vd-trascinato", "1"); } catch {} }
+  function invito() {
+    const piano = document.getElementById("piano"), g = document.querySelectorAll(".foglio")[1];
+    try { if (localStorage.getItem("vd-trascinato") || sessionStorage.getItem("vd-invito")) return; } catch {}
+    if (VD.fermo || !grande.matches || tutte().length || inArrivo.size || document.hidden) return;
+    try { sessionStorage.setItem("vd-invito", "1"); } catch {}
+    const u = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const x = g.offsetLeft + g.offsetWidth * .5, y = g.offsetTop + g.offsetHeight * .45, dx = 4.5 * u, dy = 5.5 * u;
+    const m = document.createElement("div"); m.className = "invito"; m.setAttribute("aria-hidden", "true");
+    m.innerHTML = "<i></i><b></b>"; m.lastChild.textContent = piano.dataset.trascina; piano.append(m);
+    const t = (a, b, s) => `translate(${a}px,${b}px) scale(${s})`, tempi = { duration: 3600, easing: "linear" }, E = "cubic-bezier(.5,0,.2,1)";
+    g.style.zIndex = ++passoFoglio;
+    const moti = [
+      m.animate([
+        { transform: t(x + 5 * u, y + 9 * u, 1), opacity: 0, easing: E },
+        { transform: t(x, y, 1), opacity: 1, offset: .2 },
+        { transform: t(x, y, .8), opacity: 1, offset: .26, easing: E },
+        { transform: t(x + dx, y + dy, .8), opacity: 1, offset: .52 },
+        { transform: t(x + dx, y + dy, .8), opacity: 1, offset: .6, easing: E },
+        { transform: t(x, y, .8), opacity: 1, offset: .84 },
+        { transform: t(x, y, 1), opacity: 1, offset: .9 },
+        { transform: t(x, y, 1), opacity: 0 }], tempi),
+      g.animate([
+        { transform: "none" }, { transform: "none", offset: .22 },
+        { transform: "scale(1.03)", offset: .26, easing: E },
+        { transform: `translate(${dx}px,${dy}px) scale(1.03) rotate(2deg)`, offset: .52 },
+        { transform: `translate(${dx}px,${dy}px) scale(1.03) rotate(2deg)`, offset: .6, easing: E },
+        { transform: "scale(1.03)", offset: .84 }, { transform: "none", offset: .9 }, { transform: "none" }], tempi)];
+    const via = () => { removeEventListener("pointerdown", via, true); removeEventListener("keydown", via, true); moti.forEach(a => a.cancel()); m.remove(); };
+    moti[0].onfinish = via; addEventListener("pointerdown", via, true); addEventListener("keydown", via, true);
+  }
+  setTimeout(invito, 1700);
+
+  const ora = document.querySelector(".orologio");
+  const tic = () => { ora.textContent = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); };
+  tic(); setInterval(tic, 10000);
+  if (tutte().length) document.body.classList.add("senza-posa");
+  tutte().forEach(prepara); segna();
+})();

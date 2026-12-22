@@ -1,0 +1,3 @@
+# appunti del generatore: non vanno pubblicati
+assets/img/**/*.json
+.DS_Store
