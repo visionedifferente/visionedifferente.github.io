@@ -8,9 +8,13 @@
   const cima = () => tutte().sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
   const trova = p => tutte().find(f => f.dataset.percorso === p);
 
+  // sul telefono scorre la pagina intera: ogni finestra (e la scrivania) ricorda dov'era
+  const punti = new Map(); let corrente;
   function segna() {
-    const f = cima();
-    tutte().forEach(x => x.classList.toggle("attiva", x === f));
+    const f = cima(), qui = f || casa, y = scrollY;
+    tutte().forEach(x => { x.classList.toggle("attiva", x === f); x.classList.toggle("dietro", x !== f); });
+    if (corrente && corrente !== qui) { punti.set(corrente, y); if (!largo.matches) scrollTo(0, punti.get(qui) || 0); }
+    corrente = qui;
     const p = f ? f.dataset.percorso : VUOTA;
     document.title = f ? `${f.dataset.titolo} — visionedifferente` : "visionedifferente";
     document.querySelectorAll(".menu a").forEach(a => {
@@ -54,13 +58,13 @@
     const allarga = () => { if (largo.matches) f.classList.toggle("intera"); };
     f.querySelector(".allarga").addEventListener("click", allarga);
     f.querySelector(".finestra-testa").addEventListener("dblclick", ev => { if (!ev.target.closest(".tasto")) allarga(); });
-    VD.lottieIn(f); VD.giro(f);
+    VD.lottieIn(f); VD.giro(f); RACCOLTA.applica(f);
   }
   function chiudi(f, indirizzo = true) {
     if (!f || f.classList.contains("via")) return;
     f.classList.add("via"); f.style.pointerEvents = "none";
     const via = () => f.remove();
-    if (VD.fermo) via(); else f.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(1rem) scale(.97)" }], { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = via;
+    if (VD.fermo || !largo.matches) via(); else f.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(1rem) scale(.97)" }], { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = via;
     const n = cima();
     if (indirizzo) history.pushState({}, "", n ? n.dataset.percorso : VUOTA);
     segna(); if (n) n.focus({ preventScroll: true });
@@ -68,7 +72,7 @@
   function entra(f, da) {
     if (VD.fermo) return;
     const r = f.getBoundingClientRect();
-    if (da && da.width) {
+    if (da && da.width && largo.matches) {
       f.animate([{ transform: `translate(${da.left - r.left}px,${da.top - r.top}px) scale(${da.width / r.width},${da.height / r.height})`, transformOrigin: "0 0", opacity: .2 }, { opacity: 1, offset: .45 }, { transform: "none", transformOrigin: "0 0", opacity: 1 }], { duration: 460, easing: VD.CURVA });
     } else f.animate([{ opacity: 0, transform: "translateY(1.5rem) scale(.98)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: VD.CURVA });
   }
@@ -106,10 +110,12 @@
   document.addEventListener("click", ev => {
     const menu = document.querySelector(".pallino-menu");
     if (menu.open && !ev.target.closest("summary")) menu.open = false;
+    if (ev.target.closest(".schermo-intero")) return document.fullscreenElement ? document.exitFullscreen() : VD.schermoIntero();
     const a = ev.target.closest("a"); if (!a) return;
     if (saltaClic && a.classList.contains("foglio")) { ev.preventDefault(); return; }
     if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || a.origin !== location.origin || a.closest(".lingue") || "fuori" in a.dataset) return;
     ev.preventDefault();
+    if (a.hash && a.pathname === location.pathname) { const m = document.getElementById(a.hash.slice(1)); if (m) m.scrollIntoView({ behavior: VD.fermo ? "auto" : "smooth" }); return; }
     if (a.classList.contains("chiudi")) return chiudi(a.closest(".finestra"));
     if (a.pathname === VUOTA) { tutte().forEach(f => chiudi(f, false)); if (location.pathname !== VUOTA) history.pushState({}, "", VUOTA); return segna(); }
     const im = a.querySelector("img");
@@ -117,9 +123,13 @@
   });
   addEventListener("popstate", () => {
     if (LENTE.aperta()) LENTE.chiudi();
-    if (location.pathname === VUOTA) { tutte().forEach(f => chiudi(f, false)); segna(); } else apri(location.pathname, { indirizzo: false });
+    if (location.pathname === VUOTA) { tutte().forEach(f => chiudi(f, false)); segna(); return; }
+    // sul telefono «indietro» chiude davvero la scheda che si lascia
+    const m = trova(location.pathname);
+    if (m && !largo.matches) tutte().forEach(f => { if (+f.style.zIndex > +m.style.zIndex) { f.classList.add("via"); f.remove(); } });
+    apri(location.pathname, { indirizzo: false });
   });
-  addEventListener("keydown", ev => { if (ev.key === "Escape") { if (LENTE.aperta()) LENTE.chiudi(); else if (tutte().length) chiudi(cima()); } });
+  addEventListener("keydown", ev => { if (ev.key === "Escape") { if (RACCOLTA.chiudi()) return; if (LENTE.aperta()) LENTE.chiudi(); else if (tutte().length) chiudi(cima()); } });
   // cambiando impaginato, le posizioni date a mano non valgono più
   grande.addEventListener("change", () => { tutte().forEach(f => { ["left", "top", "width", "height"].forEach(k => { f.style[k] = ""; }); }); document.querySelectorAll(".foglio").forEach(g => { g.style.left = g.style.top = ""; }); });
 
@@ -170,6 +180,8 @@
   }
   setTimeout(invito, 1700);
 
+  if ("scrollRestoration" in history && !largo.matches) history.scrollRestoration = "manual";
+  const intero = document.querySelector(".schermo-intero"); if (intero && document.fullscreenEnabled && !largo.matches) intero.hidden = false;
   const ora = document.querySelector(".orologio");
   const tic = () => { ora.textContent = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }); };
   tic(); setInterval(tic, 10000);

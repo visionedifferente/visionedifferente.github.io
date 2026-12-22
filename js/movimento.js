@@ -24,5 +24,10 @@ window.VD = (() => {
       if (a && el.dataset.lottie === "cartella") el.addEventListener("mouseenter", () => a.goToAndPlay(0, true));
     });
   }
-  return { fermo, CURVA, lottie, lottieIn };
+  // telefono: tutto lo schermo, senza le barre del browser, dove il browser lo permette (non su iPhone)
+  const schermoIntero = () => document.fullscreenEnabled ? document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {}) : Promise.resolve();
+  // le immagini non si salvano dal menu contestuale né trascinandole
+  const protetta = ev => { if (ev.target.closest && ev.target.closest("img,canvas,video,.apri-lente,.lente,.giro-scena,.stanza,.pf-foto,.carta")) ev.preventDefault(); };
+  if (!window.VD) { addEventListener("contextmenu", protetta); addEventListener("dragstart", protetta); }
+  return { fermo, CURVA, lottie, lottieIn, schermoIntero };
 })();

@@ -21,14 +21,23 @@
     matchMedia("(orientation:portrait)").addEventListener("change", () => { if (!partita) prendi(); });
   }
   // mentre il video corre si prepara la scrivania, così l'arrivo è immediato
+  let pronta = null;
   async function prepara() {
     try {
-      const d = new DOMParser().parseFromString(await (await fetch(dopo)).text(), "text/html");
+      const d = pronta = new DOMParser().parseFromString(await (await fetch(dopo)).text(), "text/html");
       d.querySelectorAll(".foglio img").forEach(i => { const n = new Image(); n.sizes = i.sizes; n.srcset = i.srcset; });
     } catch {}
   }
   let partita = false, uscita = false;
-  const vai = () => { if (uscita) return; uscita = true; try { sessionStorage.setItem("vd-arrivo", "1"); } catch {} location.href = dopo; };
+  // a schermo intero un cambio di pagina farebbe tornare le barre: si sostituisce il contenuto senza ricaricare
+  function sostituisci() {
+    history.replaceState({}, "", dopo); document.title = pronta.title;
+    const copioni = [...pronta.body.querySelectorAll("script")]; copioni.forEach(s => s.remove());
+    const corpo = document.adoptNode(pronta.body); corpo.classList.add("senza-posa"); document.body.replaceWith(corpo); scrollTo(0, 0);
+    const colore = document.querySelector("meta[name=theme-color]"); if (colore) colore.content = "#e6e5e2";
+    copioni.filter(s => s.getAttribute("src")).forEach(s => { const n = document.createElement("script"); n.src = s.getAttribute("src"); n.async = false; document.body.append(n); });
+  }
+  const vai = () => { if (uscita) return; uscita = true; if (document.fullscreenElement && pronta) return sostituisci(); try { sessionStorage.setItem("vd-arrivo", "1"); } catch {} location.href = dopo; };
   function sfuma() {
     if (uscita) return;
     st.querySelector(".luce").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out", fill: "forwards" });
@@ -36,6 +45,7 @@
   }
   async function entra() {
     if (partita) return; partita = true; segna();
+    if (matchMedia("(max-width:600px) and (pointer:coarse)").matches) VD.schermoIntero();
     if (!video) return vai();
     st.classList.add("parte"); prepara();
     // rete lenta: si aspetta poco, poi si entra comunque
