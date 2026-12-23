@@ -1,98 +1,84 @@
-// Ingresso: i primi pixel di scroll avvicinano la stanza seguendo il gesto, avanti e indietro; poi il filmato continua da solo fino allo schermo e si apre la scrivania.
+// Ingresso: al primo gesto (scroll, tocco, clic, tasto) parte subito il filmato verso lo schermo del computer; alla fine la scrivania compare nella stessa pagina, senza salti.
 (() => {
   "use strict";
-  const st = document.querySelector(".stanza"), im = document.getElementById("veduta"), dopo = st.dataset.dopo, tratto = JSON.parse(st.dataset.tratto);
+  const st = document.querySelector(".stanza"), im = document.getElementById("veduta"), dopo = st.dataset.dopo;
   const forzata = new URLSearchParams(location.search).has("stanza");
   const segna = () => { try { localStorage.setItem("vd-visto", "1"); } catch {} };
   let visto = false;
   try { visto = localStorage.getItem("vd-visto") === "1"; } catch {}
   if (visto && !forzata) { location.replace(dopo); return; }
 
-  let uscita = false;
-  const vai = () => { if (uscita) return; uscita = true; segna(); try { sessionStorage.setItem("vd-arrivo", "1"); } catch {} location.href = dopo; };
   // tornando indietro col browser la pagina può essere ripresa a fine corsa
-  addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });
+  addEventListener("pageshow", ev => { if (ev.persisted && document.querySelector(".stanza")) location.reload(); });
 
-  // con «meno movimento» o risparmio dati niente filmato: il gesto porta subito alla scrivania
-  if (VD.fermo || (navigator.connection && navigator.connection.saveData)) {
-    addEventListener("wheel", ev => { if (ev.deltaY > 4) vai(); }, { passive: true });
-    let y0 = null;
-    addEventListener("touchstart", ev => { y0 = ev.touches[0].clientY; }, { passive: true });
-    addEventListener("touchmove", ev => { if (y0 !== null && y0 - ev.touches[0].clientY > 40) vai(); }, { passive: true });
-    addEventListener("keydown", ev => { if (["ArrowDown", "PageDown", "End", " "].includes(ev.key)) { ev.preventDefault(); vai(); } });
-    st.querySelector(".scorri").addEventListener("click", segna);
-    return;
+  // il filmato si scarica in anticipo, della misura giusta per lo schermo; comincia dallo stesso fotogramma dell'immagine ferma
+  const ritto = matchMedia("(orientation:portrait)"), risparmio = navigator.connection && navigator.connection.saveData;
+  let film = null, partita = false, uscita = false;
+  if (!VD.fermo && !risparmio) {
+    film = document.createElement("video");
+    film.muted = true; film.playsInline = true; film.preload = "auto"; film.id = "corsa"; film.setAttribute("aria-hidden", "true");
+    const prendi = () => {
+      if (partita) return;
+      const largo = Math.max(innerWidth, innerHeight * 16 / 9) * devicePixelRatio;
+      film.src = `/assets/stanza/${ritto.matches ? "verticale-1080" : largo > 1900 ? "orizzontale-2560" : "orizzontale-1600"}.mp4?v=${st.dataset.v}`;
+    };
+    const pronto = () => { prendi(); im.closest("picture").after(film); };
+    im.complete ? pronto() : im.addEventListener("load", pronto, { once: true });
+    ritto.addEventListener("change", prendi);
   }
 
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  document.body.classList.add("scorre"); scrollTo(0, 0);
-  const SOGLIA = 100; // pixel di scroll dopo i quali si va avanti da soli
-  const quadro = im.closest("picture"), testo = st.querySelector(".stanza-testo"), invito = st.querySelector(".scorri"), lingue = st.querySelector(".lingue");
-  const ritto = matchMedia("(orientation:portrait)");
-
-  // il filmato si scarica in anticipo, della misura giusta per lo schermo
-  const film = document.createElement("video");
-  film.muted = true; film.playsInline = true; film.preload = "auto"; film.id = "corsa"; film.setAttribute("aria-hidden", "true");
-  let partita = false;
-  const prendi = () => {
-    if (partita) return;
-    const largo = Math.max(innerWidth, innerHeight * 16 / 9) * devicePixelRatio;
-    film.src = `/assets/stanza/${ritto.matches ? "verticale-1080" : largo > 1900 ? "orizzontale-2560" : "orizzontale-1600"}.mp4?v=${st.dataset.v}`;
-  };
-  const pronto = () => { prendi(); quadro.after(film); };
-  im.complete ? pronto() : im.addEventListener("load", pronto, { once: true });
-  ritto.addEventListener("change", () => { prendi(); posa(); }); addEventListener("resize", () => posa());
-
-  let ora = 0, meta = 0, vivo = false, prima = 0;
-  function posa() { // l'immagine ferma si ingrandisce fino a combaciare col primo fotogramma del filmato
-    const [s1, u0, v0, u1, v1] = tratto[ritto.matches ? "v" : "o"], r = ritto.matches ? 9 / 16 : 16 / 9;
-    const W = st.clientWidth, H = st.clientHeight, w = Math.max(W, H * r), h = w / r, x = u => (W - w) / 2 + u * w, y = v => (H - h) / 2 + v * h;
-    const s = 1 + (s1 - 1) * ora;
-    quadro.style.transform = ora ? `translate(${x(u0 + (u1 - u0) * ora) - s * x(u0)}px,${y(v0 + (v1 - v0) * ora) - s * y(v0)}px) scale(${s})` : "";
-    const via = Math.min(1, ora / .85);
-    [testo, invito, lingue].forEach(e => { e.style.opacity = 1 - via; e.style.visibility = via === 1 ? "hidden" : ""; });
-    testo.style.transform = `translateY(${-via * 1.5}rem)`;
-  }
-  function passo(t) {
-    const dt = Math.min(50, t - prima || 16); prima = t;
-    ora += (meta - ora) * (1 - Math.exp(-dt / (partita ? 60 : 90)));
-    if (Math.abs(meta - ora) < .004) ora = meta;
-    posa();
-    if (partita && ora > .97) { ora = 1; posa(); vivo = false; return corri(); }
-    if (ora !== meta) requestAnimationFrame(passo); else vivo = false;
-  }
-  const muovi = () => { if (!vivo && !uscita) { vivo = true; prima = 0; requestAnimationFrame(passo); } };
-
-  let preparata = false;
-  async function prepara() { // mentre ci si avvicina si scarica la scrivania, così l'arrivo è immediato
-    if (preparata) return; preparata = true;
+  // mentre il filmato corre si prepara la scrivania: pagina, immagini e copioni
+  let pronta = null; const figure = [];
+  async function prepara() {
     try {
       const d = new DOMParser().parseFromString(await (await fetch(dopo)).text(), "text/html");
-      d.querySelectorAll(".foglio img").forEach(i => { const n = new Image(); n.sizes = i.sizes; n.srcset = i.srcset; });
+      d.querySelectorAll(".foglio img").forEach(i => { const n = new Image(); n.sizes = i.sizes; n.srcset = i.srcset; n.decode().catch(() => {}); figure.push(n); });
+      d.querySelectorAll("script[src]").forEach(s => { const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = s.getAttribute("src"); document.head.append(l); });
+      pronta = d;
     } catch {}
   }
-  function parti() { if (partita) return; partita = true; meta = 1; segna(); prepara(); muovi(); }
-  function sfuma() { // se il filmato non può partire (rete lenta, risparmio energetico) si entra con una dissolvenza
-    if (uscita) return;
-    st.querySelector(".luce").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out", fill: "forwards" });
-    setTimeout(vai, 300);
+  const gesti = new AbortController();
+  function vai() {
+    if (uscita) return; uscita = true; gesti.abort();
+    if (!pronta) { try { sessionStorage.setItem("vd-arrivo", "1"); } catch {} location.href = dopo; return; }
+    // la scrivania prende il posto della stanza senza cambiare pagina: il fondo è lo stesso, non si vede nessuno stacco
+    history.replaceState({}, "", dopo); document.title = pronta.title;
+    const copioni = [...pronta.body.querySelectorAll("script")]; copioni.forEach(s => s.remove());
+    const corpo = document.adoptNode(pronta.body); corpo.classList.add("attende");
+    const colore = document.querySelector("meta[name=theme-color]"); if (colore) colore.content = "#e6e5e2";
+    document.body.replaceWith(corpo); scrollTo(0, 0);
+    const carichi = copioni.map(s => s.getAttribute("src")).filter(u => u && !u.includes("/movimento.js")).map(u => new Promise(ok => { const n = document.createElement("script"); n.src = u; n.async = false; n.onload = n.onerror = ok; document.body.append(n); }));
+    // si comincia a mostrare solo quando è tutto costruito e il browser è libero: sul fondo pieno l'attesa non si vede, uno scatto sì
+    corpo.querySelectorAll(".foglio img").forEach(i => { i.loading = "eager"; if (i.getBoundingClientRect().top < innerHeight) carichi.push(i.decode().catch(() => {})); });
+    const mostra = () => { if (corpo.classList.replace("attende", "arriva")) setTimeout(() => corpo.classList.replace("arriva", "senza-posa"), 1800); };
+    let calmi = 0, prima = 0;
+    const quieto = t => { calmi = prima && t - prima < 34 ? calmi + 1 : 0; prima = t; calmi >= 3 ? mostra() : requestAnimationFrame(quieto); };
+    Promise.race([Promise.all(carichi), new Promise(r => setTimeout(r, 900))]).then(() => requestAnimationFrame(quieto)); setTimeout(mostra, 1500);
   }
-  async function corri() {
-    const limite = setTimeout(sfuma, 2500);
-    film.addEventListener("ended", vai, { once: true });
+  function chiudi(ms) { // copre tutto col colore di fondo della scrivania, poi ci si passa
+    if (uscita || chiudi.via) return; chiudi.via = true;
+    const l = st.querySelector(".luce"); l.style.transition = `opacity ${ms}ms linear`; l.offsetWidth; l.style.opacity = 1;
+    setTimeout(vai, ms + 30);
+  }
+  async function parti() {
+    if (partita) return; partita = true; segna(); st.classList.add("parte");
+    const preparo = prepara();
+    if (!film) { await Promise.race([preparo, new Promise(r => setTimeout(r, 1200))]); return VD.fermo ? vai() : chiudi(300); }
+    const limite = setTimeout(() => chiudi(350), 2500); // rete lenta: si aspetta poco, poi si entra comunque
+    film.addEventListener("ended", () => chiudi(120), { once: true });
     try {
       await film.play(); clearTimeout(limite);
       const mostra = () => { film.style.opacity = 1; };
       film.requestVideoFrameCallback ? film.requestVideoFrameCallback(mostra) : mostra();
-      setTimeout(vai, 6000);
-    } catch { clearTimeout(limite); sfuma(); }
+      setTimeout(() => chiudi(350), 6000);
+    } catch { clearTimeout(limite); chiudi(350); }
   }
-  addEventListener("scroll", () => {
-    if (partita) return;
-    meta = Math.min(1, Math.max(0, scrollY / SOGLIA));
-    if (scrollY > 20) prepara();
-    if (meta === 1) return parti();
-    muovi();
-  }, { passive: true });
-  invito.addEventListener("click", ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); parti(); });
+
+  const ascolta = (n, f, passivo = true) => addEventListener(n, f, { passive: passivo, signal: gesti.signal });
+  ascolta("wheel", ev => { if (Math.abs(ev.deltaY) > 2) parti(); });
+  let y0 = null;
+  ascolta("touchstart", ev => { y0 = ev.touches.length === 1 && !ev.target.closest(".lingue") ? ev.touches[0].clientY : null; });
+  ascolta("touchmove", ev => { if (y0 !== null && Math.abs(y0 - ev.touches[0].clientY) > 8) parti(); });
+  ascolta("click", ev => { if (ev.target.closest(".lingue") || ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); parti(); }, false);
+  ascolta("keydown", ev => { if (["ArrowDown", "PageDown", "End", " "].includes(ev.key) && !ev.target.closest("a")) { ev.preventDefault(); parti(); } }, false);
 })();
