@@ -108,8 +108,7 @@
 
   let saltaClic = false;
   document.addEventListener("click", ev => {
-    const menu = document.querySelector(".pallino-menu");
-    if (menu.open && !ev.target.closest("summary")) menu.open = false;
+    document.querySelectorAll(".barra details[open]").forEach(d => { const s = ev.target.closest("summary"); if (!s || !d.contains(s)) d.open = false; });
     if (ev.target.closest(".schermo-intero")) return document.fullscreenElement ? document.exitFullscreen() : VD.schermoIntero();
     const a = ev.target.closest("a"); if (!a) return;
     if (saltaClic && a.classList.contains("foglio")) { ev.preventDefault(); return; }
@@ -129,7 +128,10 @@
     if (m && !largo.matches) tutte().forEach(f => { if (+f.style.zIndex > +m.style.zIndex) { f.classList.add("via"); f.remove(); } });
     apri(location.pathname, { indirizzo: false });
   });
-  addEventListener("keydown", ev => { if (ev.key === "Escape") { if (RACCOLTA.chiudi()) return; if (LENTE.aperta()) LENTE.chiudi(); else if (tutte().length) chiudi(cima()); } });
+  addEventListener("keydown", ev => { if (ev.key === "Escape") {
+    if (document.querySelector("dialog[open]")) return;
+    const m = document.querySelector(".barra details[open]"); if (m) { m.open = false; m.querySelector("summary").focus(); return; }
+    if (RACCOLTA.chiudi()) return; if (LENTE.aperta()) LENTE.chiudi(); else if (tutte().length) chiudi(cima()); } });
   // cambiando impaginato, le posizioni date a mano non valgono più
   grande.addEventListener("change", () => { tutte().forEach(f => { ["left", "top", "width", "height"].forEach(k => { f.style[k] = ""; }); }); document.querySelectorAll(".foglio").forEach(g => { g.style.left = g.style.top = ""; }); });
 

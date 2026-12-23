@@ -45,7 +45,6 @@
   }
   async function entra() {
     if (partita) return; partita = true; segna();
-    if (matchMedia("(max-width:600px) and (pointer:coarse)").matches) VD.schermoIntero();
     if (!video) return vai();
     st.classList.add("parte"); prepara();
     // rete lenta: si aspetta poco, poi si entra comunque
