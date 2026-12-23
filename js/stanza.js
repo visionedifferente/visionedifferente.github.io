@@ -1,7 +1,7 @@
-// Ingresso: scorrendo la pagina ci si avvicina allo schermo del computer. Il movimento segue lo scroll, avanti e indietro; in fondo si apre la scrivania.
+// Ingresso: i primi pixel di scroll avvicinano la stanza seguendo il gesto, avanti e indietro; poi il filmato continua da solo fino allo schermo e si apre la scrivania.
 (() => {
   "use strict";
-  const st = document.querySelector(".stanza"), im = document.getElementById("veduta"), dopo = st.dataset.dopo, N = +st.dataset.n;
+  const st = document.querySelector(".stanza"), im = document.getElementById("veduta"), dopo = st.dataset.dopo, tratto = JSON.parse(st.dataset.tratto);
   const forzata = new URLSearchParams(location.search).has("stanza");
   const segna = () => { try { localStorage.setItem("vd-visto", "1"); } catch {} };
   let visto = false;
@@ -13,8 +13,8 @@
   // tornando indietro col browser la pagina può essere ripresa a fine corsa
   addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });
 
-  // con «meno movimento» o risparmio dati niente sequenza: il gesto porta subito alla scrivania
-  if (VD.fermo || !N || (navigator.connection && navigator.connection.saveData)) {
+  // con «meno movimento» o risparmio dati niente filmato: il gesto porta subito alla scrivania
+  if (VD.fermo || (navigator.connection && navigator.connection.saveData)) {
     addEventListener("wheel", ev => { if (ev.deltaY > 4) vai(); }, { passive: true });
     let y0 = null;
     addEventListener("touchstart", ev => { y0 = ev.touches[0].clientY; }, { passive: true });
@@ -26,72 +26,73 @@
 
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   document.body.classList.add("scorre"); scrollTo(0, 0);
-  const tela = document.createElement("canvas"), c = tela.getContext("2d"), testo = st.querySelector(".stanza-testo"), invito = st.querySelector(".scorri"), lingue = st.querySelector(".lingue");
-  tela.id = "corsa"; tela.setAttribute("aria-hidden", "true"); im.closest("picture").after(tela);
-
-  // i fotogrammi arrivano prima radi e poi fitti: anche con una rete lenta lo scroll ha subito qualcosa da mostrare
+  const SOGLIA = 100; // pixel di scroll dopo i quali si va avanti da soli
+  const quadro = im.closest("picture"), testo = st.querySelector(".stanza-testo"), invito = st.querySelector(".scorri"), lingue = st.querySelector(".lingue");
   const ritto = matchMedia("(orientation:portrait)");
-  let foto = [], giro = 0, disegnato = null;
-  function prendi() {
-    const mio = ++giro, cartella = `/assets/stanza/${ritto.matches ? "v" : "o"}/`, pronte = foto = new Array(N); disegnato = null; tela.style.opacity = 0;
-    const coda = [], messi = new Set();
-    [16, 8, 4, 2, 1].forEach(p => { for (let i = 0; i < N; i += p) if (!messi.has(i)) { messi.add(i); coda.push(i); } });
-    if (coda.includes(N - 1)) { coda.splice(coda.indexOf(N - 1), 1); coda.splice(1, 0, N - 1); }
-    const avanti = () => {
-      if (mio !== giro || !coda.length) return;
-      const i = coda.shift(), n = new Image();
-      n.onload = () => { n.decode().catch(() => {}).then(() => { if (mio === giro) { pronte[i] = n; disegna(); } avanti(); }); };
-      n.onerror = avanti; n.src = `${cartella}${String(i).padStart(2, "0")}.webp?v=${st.dataset.v}`;
-    };
-    for (let k = 0; k < 6; k++) avanti();
-  }
-  im.complete ? prendi() : im.addEventListener("load", prendi, { once: true });
-  ritto.addEventListener("change", prendi);
+
+  // il filmato si scarica in anticipo, della misura giusta per lo schermo
+  const film = document.createElement("video");
+  film.muted = true; film.playsInline = true; film.preload = "auto"; film.id = "corsa"; film.setAttribute("aria-hidden", "true");
+  let partita = false;
+  const prendi = () => {
+    if (partita) return;
+    const largo = Math.max(innerWidth, innerHeight * 16 / 9) * devicePixelRatio;
+    film.src = `/assets/stanza/${ritto.matches ? "verticale-1080" : largo > 1900 ? "orizzontale-2560" : "orizzontale-1600"}.mp4?v=${st.dataset.v}`;
+  };
+  const pronto = () => { prendi(); quadro.after(film); };
+  im.complete ? pronto() : im.addEventListener("load", pronto, { once: true });
+  ritto.addEventListener("change", () => { prendi(); posa(); }); addEventListener("resize", () => posa());
 
   let ora = 0, meta = 0, vivo = false, prima = 0;
-  function disegna() {
-    const i = Math.round(ora * (N - 1));
-    let n = null;
-    for (let d = 0; d < N && !n; d++) n = foto[i - d] || foto[i + d];
-    if (!n || n === disegnato) return;
-    if (tela.width !== n.naturalWidth) { tela.width = n.naturalWidth; tela.height = n.naturalHeight; }
-    c.drawImage(n, 0, 0); disegnato = n; tela.style.opacity = 1;
+  function posa() { // l'immagine ferma si ingrandisce fino a combaciare col primo fotogramma del filmato
+    const [s1, u0, v0, u1, v1] = tratto[ritto.matches ? "v" : "o"], r = ritto.matches ? 9 / 16 : 16 / 9;
+    const W = st.clientWidth, H = st.clientHeight, w = Math.max(W, H * r), h = w / r, x = u => (W - w) / 2 + u * w, y = v => (H - h) / 2 + v * h;
+    const s = 1 + (s1 - 1) * ora;
+    quadro.style.transform = ora ? `translate(${x(u0 + (u1 - u0) * ora) - s * x(u0)}px,${y(v0 + (v1 - v0) * ora) - s * y(v0)}px) scale(${s})` : "";
+    const via = Math.min(1, ora / .85);
+    [testo, invito, lingue].forEach(e => { e.style.opacity = 1 - via; e.style.visibility = via === 1 ? "hidden" : ""; });
+    testo.style.transform = `translateY(${-via * 1.5}rem)`;
   }
-  const quanto = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
   function passo(t) {
     const dt = Math.min(50, t - prima || 16); prima = t;
-    ora += (meta - ora) * (1 - Math.exp(-dt / 90));
-    if (Math.abs(meta - ora) < .0008) ora = meta;
-    disegna();
-    const via = Math.min(1, ora / .16);
-    [testo, invito, lingue].forEach(x => { x.style.opacity = 1 - via; x.style.visibility = via === 1 ? "hidden" : ""; });
-    testo.style.transform = `translateY(${-via * 2}rem)`;
-    if (ora > .985) return vai();
+    ora += (meta - ora) * (1 - Math.exp(-dt / (partita ? 60 : 90)));
+    if (Math.abs(meta - ora) < .004) ora = meta;
+    posa();
+    if (partita && ora > .97) { ora = 1; posa(); vivo = false; return corri(); }
     if (ora !== meta) requestAnimationFrame(passo); else vivo = false;
   }
+  const muovi = () => { if (!vivo && !uscita) { vivo = true; prima = 0; requestAnimationFrame(passo); } };
+
   let preparata = false;
   async function prepara() { // mentre ci si avvicina si scarica la scrivania, così l'arrivo è immediato
-    preparata = true;
+    if (preparata) return; preparata = true;
     try {
       const d = new DOMParser().parseFromString(await (await fetch(dopo)).text(), "text/html");
       d.querySelectorAll(".foglio img").forEach(i => { const n = new Image(); n.sizes = i.sizes; n.srcset = i.srcset; });
     } catch {}
   }
+  function parti() { if (partita) return; partita = true; meta = 1; segna(); prepara(); muovi(); }
+  function sfuma() { // se il filmato non può partire (rete lenta, risparmio energetico) si entra con una dissolvenza
+    if (uscita) return;
+    st.querySelector(".luce").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out", fill: "forwards" });
+    setTimeout(vai, 300);
+  }
+  async function corri() {
+    const limite = setTimeout(sfuma, 2500);
+    film.addEventListener("ended", vai, { once: true });
+    try {
+      await film.play(); clearTimeout(limite);
+      const mostra = () => { film.style.opacity = 1; };
+      film.requestVideoFrameCallback ? film.requestVideoFrameCallback(mostra) : mostra();
+      setTimeout(vai, 6000);
+    } catch { clearTimeout(limite); sfuma(); }
+  }
   addEventListener("scroll", () => {
-    meta = Math.min(1, Math.max(0, scrollY / quanto())); if (meta > .99) meta = 1;
-    if (meta > .08 && !preparata) prepara();
-    if (!vivo && !uscita) { vivo = true; prima = 0; requestAnimationFrame(passo); }
+    if (partita) return;
+    meta = Math.min(1, Math.max(0, scrollY / SOGLIA));
+    if (scrollY > 20) prepara();
+    if (meta === 1) return parti();
+    muovi();
   }, { passive: true });
-
-  // chi preme «scorri» (o Invio) è accompagnato fino in fondo; un gesto lo interrompe
-  let guida = 0;
-  const ferma = () => { cancelAnimationFrame(guida); };
-  invito.addEventListener("click", ev => {
-    if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
-    ev.preventDefault(); ferma();
-    const da = scrollY, t0 = performance.now();
-    const muovi = t => { const k = Math.min(1, (t - t0) / 3200), y = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; scrollTo(0, da + (quanto() - da) * y); if (k < 1) guida = requestAnimationFrame(muovi); };
-    guida = requestAnimationFrame(muovi);
-  });
-  ["wheel", "touchstart", "keydown"].forEach(n => addEventListener(n, ferma, { passive: true }));
+  invito.addEventListener("click", ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); parti(); });
 })();

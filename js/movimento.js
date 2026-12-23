@@ -26,6 +26,7 @@ window.VD = (() => {
     const s = ev.target.closest(".lingue"); if (!s || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     ev.preventDefault(); if (s.classList.contains("cambia")) return;
     const altra = s.querySelector("a:not([aria-current])"); s.classList.add("cambia");
+    try { localStorage.setItem("vd-lingua", altra.dataset.lingua); } catch {} // la scelta vale anche per la prossima visita
     setTimeout(() => { location.href = altra.href; setTimeout(() => s.classList.remove("cambia"), 1500); }, fermo ? 0 : 220);
   });
   if (!window.VD) { addEventListener("contextmenu", protetta); addEventListener("dragstart", protetta); }
