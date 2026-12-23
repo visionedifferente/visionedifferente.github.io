@@ -40,7 +40,7 @@ window.RACCOLTA = (() => {
       });
       if (r.classList.contains("fogli")) { r.dataset.n = n; r.dataset.ordine = stato.ordine; }
       const c = r.parentElement.querySelector(".conto");
-      if (c) c.textContent = `${n} ${n === 1 ? c.dataset.uno : c.dataset.molti}.`;
+      if (c) c.textContent = `${n} ${n === 1 ? c.dataset.uno : c.dataset.molti}`;
       if (moto && !VD.fermo) pezzi.forEach(x => {
         if (x.hidden) return;
         const da = prima.get(x), a = x.getBoundingClientRect();
@@ -71,11 +71,27 @@ window.RACCOLTA = (() => {
     g.addEventListener("focus", () => mostra(g));
   });
 
-  // nell'elenco la fotografia riempie tutta la riga: al primo passaggio si prende grande
-  document.addEventListener("pointerover", ev => {
-    const i = ev.target.closest && ev.target.closest("[data-vista=elenco] .cartelle a"), im = i && i.querySelector("img");
-    if (im && im.sizes !== "76rem") im.sizes = "76rem";
-  });
+  // elenco, da computer e tablet: una riga alla volta si amplia. Col mouse al passaggio, da tastiera quando è scelta, col dito al primo tocco (il secondo apre il progetto)
+  const comoda = matchMedia("(min-width:601px)");
+  let riga = null, dito = false;
+  const rigaDi = x => comoda.matches && x && x.closest ? x.closest("[data-vista=elenco] .cartelle a") : null;
+  function amplia(r) {
+    if (r === riga) return;
+    if (riga) riga.classList.remove("aperta");
+    riga = r; if (!r) return;
+    r.classList.add("aperta");
+    const im = r.querySelector("img"); if (im.sizes !== "76rem") im.sizes = "76rem"; // la fotografia riempie tutta la riga: si prende grande
+  }
+  document.addEventListener("pointerover", ev => { if (ev.pointerType === "mouse") amplia(rigaDi(ev.target)); });
+  document.addEventListener("pointerout", ev => { if (ev.pointerType === "mouse" && !ev.relatedTarget) amplia(null); });
+  document.addEventListener("focusin", ev => { if (ev.target.matches(":focus-visible")) amplia(rigaDi(ev.target)); });
+  document.addEventListener("pointerdown", ev => { dito = ev.pointerType !== "mouse"; }, true);
+  document.addEventListener("click", ev => {
+    if (!dito || !ev.detail) return;
+    const r = rigaDi(ev.target);
+    if (r && r !== riga) ev.preventDefault();
+    amplia(r);
+  }, true);
 
   document.addEventListener("click", ev => {
     document.querySelectorAll(".scelta[open]").forEach(s => { if (!s.contains(ev.target)) s.open = false; });

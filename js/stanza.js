@@ -1,8 +1,12 @@
 // Ingresso: al primo gesto (scroll, tocco, clic, tasto) parte subito il filmato verso lo schermo del computer; alla fine la scrivania compare nella stessa pagina, senza salti.
 (() => {
   "use strict";
-  const st = document.querySelector(".stanza"), im = document.getElementById("veduta"), dopo = st.dataset.dopo;
-  const forzata = new URLSearchParams(location.search).has("stanza");
+  const st = document.querySelector(".stanza"), im = document.getElementById("veduta");
+  const cerca = new URLSearchParams(location.search), forzata = cerca.has("stanza");
+  // la stanza è solo in inglese; chi viene dalle pagine italiane, o ha scelto l'italiano, ritrova la scrivania in italiano
+  let lingua = cerca.get("lingua");
+  try { lingua = lingua || localStorage.getItem("vd-lingua"); } catch {}
+  const dopo = lingua === "it" ? "/scrivania/" : st.dataset.dopo;
   const segna = () => { try { localStorage.setItem("vd-visto", "1"); } catch {} };
   let visto = false;
   try { visto = localStorage.getItem("vd-visto") === "1"; } catch {}
@@ -77,8 +81,8 @@
   const ascolta = (n, f, passivo = true) => addEventListener(n, f, { passive: passivo, signal: gesti.signal });
   ascolta("wheel", ev => { if (Math.abs(ev.deltaY) > 2) parti(); });
   let y0 = null;
-  ascolta("touchstart", ev => { y0 = ev.touches.length === 1 && !ev.target.closest(".lingue") ? ev.touches[0].clientY : null; });
+  ascolta("touchstart", ev => { y0 = ev.touches.length === 1 ? ev.touches[0].clientY : null; });
   ascolta("touchmove", ev => { if (y0 !== null && Math.abs(y0 - ev.touches[0].clientY) > 8) parti(); });
-  ascolta("click", ev => { if (ev.target.closest(".lingue") || ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); parti(); }, false);
+  ascolta("click", ev => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); parti(); }, false);
   ascolta("keydown", ev => { if (["ArrowDown", "PageDown", "End", " "].includes(ev.key) && !ev.target.closest("a")) { ev.preventDefault(); parti(); } }, false);
 })();

@@ -63,9 +63,6 @@ html,body{height:100%;background:#000}
 .foglio-nome{margin-top:.5rem;font-weight:600}
 .foglio-meta,.foglio-altro{color:var(--soft)}
 .piano .foglio-altro{display:none}
-/* immagini sfocate di proposito: lo si dice */
-.riservate{position:absolute;left:.5rem;top:.5rem;z-index:1;font-style:normal;font-size:13px;line-height:1.2;font-weight:500;background:#fff;color:var(--ink);padding:.25rem .5rem;border-radius:var(--r-tondo);white-space:nowrap;pointer-events:none}
-[data-vista=elenco] .riservate{display:none}
 .nota{margin-top:1rem;color:var(--soft)}
 @media (hover:hover){.foglio:hover{transform:translateY(-.25rem)}.foglio:hover img{box-shadow:0 1px 2px rgba(0,0,0,.1),0 2rem 2.5rem -1.25rem rgba(0,0,0,.45)}.foglio:hover .foglio-nome{color:var(--arancio)}}
 .foglio.presa{transition:none;cursor:grabbing;z-index:5}
@@ -104,7 +101,7 @@ html,body{height:100%;background:#000}
 .finestra-testa{flex:none;height:max(38px,2.75rem);display:flex;align-items:center;gap:max(9px,.5rem);padding:0 1rem;border-bottom:1px solid var(--line);cursor:grab;touch-action:none;user-select:none;position:relative}
 .finestra-testa:active{cursor:grabbing}
 .finestra-testa p{position:absolute;left:50%;transform:translateX(-50%);font-size:max(13px,.875rem);font-weight:600;white-space:nowrap;pointer-events:none}
-.tasto{flex:none;width:max(16px,1rem);height:max(16px,1rem);border-radius:50%;position:relative;transition:background var(--t1)}
+.tasto{flex:none;width:max(16px,1rem);height:max(16px,1rem);border-radius:50%;position:relative;transition:background var(--t1),transform var(--t1)}
 .tasto::after{content:"";position:absolute;inset:-.5rem}
 .chiudi{background:var(--arancio)}.allarga{background:#cfccc6}
 /* i simboli compaiono insieme, al passaggio su uno dei due pulsanti: croce per chiudere, doppia freccia per ampliare o rimpicciolire */
@@ -112,7 +109,7 @@ html,body{height:100%;background:#000}
 .chiudi::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.7 3.7L8.3 8.3M8.3 3.7L3.7 8.3' stroke='%231c1c1b' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .allarga::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.2 3.2H7L3.2 7zM8.8 8.8H5L8.8 5z' fill='%231c1c1b'/%3E%3C/svg%3E")}
 .intera .allarga::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M5.5 5.5H1.6L5.5 1.6zM6.5 6.5H10.4L6.5 10.4z' fill='%231c1c1b'/%3E%3C/svg%3E")}
-@media (hover:hover){.finestra-testa:has(.tasto:hover) .tasto::before,.contatto-chiudi:hover::before{opacity:1}.finestra-testa:has(.tasto:hover) .allarga{background:#28c840}.finestra-testa:has(.tasto:hover) .tasto{opacity:1!important}}
+@media (hover:hover){.tasto:hover{transform:scale(1.2)}.finestra-testa:has(.tasto:hover) .tasto::before,.contatto-chiudi:hover::before{opacity:1}.finestra-testa:has(.tasto:hover) .allarga{background:#28c840}.finestra-testa:has(.tasto:hover) .tasto{opacity:1!important}}
 .tasto:focus-visible::before{opacity:1}.allarga:focus-visible{background:#28c840}
 .finestra-corpo{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
 .finestra-corpo>*{flex:none}
@@ -179,30 +176,36 @@ figcaption{margin-top:.5rem;font-family:var(--mono);font-size:var(--c-mini);colo
 [data-vista=icone] .v-anno:not(:empty)::before{content:" · "}
 [data-vista=elenco] .cartelle{display:block;border-top:1px solid var(--line)}
 [data-vista=elenco] li{border-bottom:1px solid var(--line)}
-[data-vista=elenco] .cartelle a{display:grid;grid-template-columns:4.5rem 1.35fr 1.2fr 1.1fr 1.5fr 15rem;grid-template-areas:"anno nome tipo luogo premio vista";gap:1.25rem;align-items:center;height:4.25rem;line-height:1.25;transition:height var(--t2) var(--curva)}
+[data-vista=elenco] .cartelle a{display:grid;align-items:center;line-height:1.25}
 [data-vista=elenco] b{grid-area:nome;font-size:1.25rem;letter-spacing:-.02em;line-height:1.1}
 [data-vista=elenco] .v-anno{grid-area:anno}[data-vista=elenco] .v-tipo{grid-area:tipo}[data-vista=elenco] .v-luogo{grid-area:luogo}[data-vista=elenco] .v-premio{grid-area:premio;color:var(--ink)!important}
-/* dove non c'è il passaggio del mouse l'anteprima è una striscia dentro la riga */
+/* sul telefono l'anteprima è una striscia dentro la riga */
 [data-vista=elenco] .cartella{grid-area:vista;align-self:stretch;aspect-ratio:auto;margin:0;perspective:none;overflow:hidden}
 [data-vista=elenco] .cartella::before,[data-vista=elenco] .cartella::after,[data-vista=elenco] .fronte{display:none}
 [data-vista=elenco] .carta{inset:0;height:100%;transform:none!important}
 [data-vista=elenco] .carta img{border-radius:0;box-shadow:none;object-position:50% 50%;transition:transform var(--t3) var(--curva)}
-/* col mouse le righe sono di solo testo: al passaggio la fotografia le riempie da un capo all'altro */
-@media (hover:hover) and (min-width:601px){
-  [data-vista=elenco] .cartelle a{grid-template-columns:4.5rem 1.35fr 1.2fr 1.1fr 1.5fr;grid-template-areas:"anno nome tipo luogo premio";isolation:isolate;transition:height var(--t2) var(--curva),padding var(--t2) var(--curva),color var(--t1)}
+/* computer e tablet: righe di solo testo. La riga «aperta» (raccolta.js: passaggio del mouse, tastiera o primo tocco) si amplia e la fotografia la riempie */
+@media (min-width:601px){
+  [data-vista=elenco] .cartelle{--col:4.5rem 1.35fr 1.2fr 1.1fr 1.5fr}
+  [data-vista=elenco] .cartelle a{grid-template-columns:var(--col);grid-template-areas:"anno nome tipo luogo premio" "altro altro altro altro altro";grid-template-rows:4.25rem 0fr;gap:0 1.25rem;isolation:isolate;transition:grid-template-rows var(--t2) var(--curva),color var(--t1)}
   [data-vista=elenco] .cartella{position:absolute;inset:0 -1rem;z-index:-1;border-radius:var(--r-s);opacity:0;transition:opacity var(--t2)}
   [data-vista=elenco] .carta::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,20,19,.6),rgba(20,20,19,.5))}
   [data-vista=elenco] .carta img{transform:scale(1.05);object-position:50% 58%}
-  /* sotto i dati, nella riga ampliata: di cosa si tratta, crediti e quel che conta di ogni progetto */
-  [data-vista=elenco] .cartelle a>.v-altro{position:absolute;left:0;right:0;top:7rem;display:grid;grid-template-columns:4.5rem 1.35fr 1.2fr 1.1fr 1.5fr;gap:1.25rem;line-height:1.4;opacity:0;visibility:hidden;transition:opacity var(--t1)}
-  .v-frase{grid-column:2/4;padding-right:1.5rem}.v-fatti{grid-column:4/6;display:grid;gap:.25rem;align-content:start}
+  /* sotto i dati: di cosa si tratta, crediti e quel che conta di ogni progetto. L'altezza la dà il testo */
+  [data-vista=elenco] .cartelle a>.v-altro{grid-area:altro;display:block;align-self:stretch;min-height:0;overflow:hidden;margin-top:-.5rem;opacity:0;visibility:hidden;transition:opacity var(--t1),visibility 0s var(--t1)}
+  .v-dentro{display:grid;grid-template-columns:var(--col);gap:0 1.25rem;padding-bottom:1rem;line-height:1.4}
+  .v-frase{grid-column:2/4;padding-right:1.5rem}.v-fatti{grid-column:4/6;display:grid;gap:.125rem;align-content:start}
   .v-fatti>span{display:grid;grid-template-columns:5.25rem 1fr;gap:.75rem}.v-fatti small{font-size:inherit;opacity:.8}
-  [data-vista=elenco] .cartelle a:is(:hover,:focus-visible)>.v-altro{color:#fff;opacity:1;visibility:visible;transition:opacity var(--t2) .16s}
-  [data-vista=elenco] .cartelle a:is(:hover,:focus-visible){height:13.5rem;padding-bottom:6.5rem;color:#fff;text-shadow:0 0 .25rem rgba(0,0,0,.55),0 0 1rem rgba(0,0,0,.6)}
-  [data-vista=elenco] .cartelle a:is(:hover,:focus-visible) :is(b,.v-anno,.v-tipo,.v-luogo,.v-premio){color:#fff!important}
-  [data-vista=elenco] a:is(:hover,:focus-visible) .cartella{opacity:1}
-  [data-vista=elenco] a:is(:hover,:focus-visible) .carta img{transform:none}
+  .v-apri{grid-column:1;grid-row:1}
+  [data-vista=elenco] .aperta{grid-template-rows:4.25rem 1fr!important;color:#fff;text-shadow:0 0 .25rem rgba(0,0,0,.55),0 0 1rem rgba(0,0,0,.6)}
+  [data-vista=elenco] .cartelle .aperta>.v-altro{color:#fff;opacity:1;visibility:visible;transition:opacity var(--t2) .1s}
+  [data-vista=elenco] .aperta :is(b,.v-anno,.v-tipo,.v-luogo,.v-premio){color:#fff!important}
+  [data-vista=elenco] .aperta .cartella{opacity:1}
+  [data-vista=elenco] .aperta .carta img{transform:none}
 }
+.v-apri,.v-fatti>.solo-stretto{display:none}
+/* col dito il primo tocco amplia, il secondo apre: lo si dice */
+@media (hover:none){.v-apri{display:block;text-decoration:underline;text-underline-offset:.25em}}
 
 /* ---------- portfolio ---------- */
 .pf-copertina{position:relative;display:grid;grid-template-columns:1fr 17rem;align-content:space-between;gap:2rem;min-height:34rem;padding:2.5rem}
@@ -272,7 +275,7 @@ figcaption{margin-top:.5rem;font-family:var(--mono);font-size:var(--c-mini);colo
 .contatto::backdrop{background:rgba(28,28,27,.28)}
 .contatto-dentro{padding:1.5rem}
 .contatto-testa{display:flex;justify-content:space-between;align-items:center}
-.contatto h2{font-size:var(--c-medio);font-weight:600;letter-spacing:-.03em;line-height:1.1}.contatto h2 span{color:var(--arancio)}
+.contatto h2{font-size:var(--c-medio);font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .contatto-chiudi::after{inset:-.875rem}
 .contatto ul{margin-top:1.25rem;border-top:1px solid var(--ink)}
 .contatto li a{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:44px;padding:.875rem 0;border-bottom:1px solid var(--line);font-weight:500;line-height:1.3;transition:color var(--t1)}
@@ -296,7 +299,7 @@ html:has(.in-stanza){background:#5b4a3c}
 .stanza picture,.stanza #veduta{position:absolute;inset:0;width:100%;height:100%}
 .stanza #veduta,#corsa{object-fit:cover;max-width:none}
 #corsa{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .12s linear}
-.stanza :is(.stanza-testo,.scorri,.lingue){transition:opacity .35s ease-out}.stanza.parte :is(.stanza-testo,.scorri,.lingue){opacity:0;pointer-events:none}
+.stanza :is(.stanza-testo,.scorri){transition:opacity .35s ease-out}.stanza.parte :is(.stanza-testo,.scorri){opacity:0;pointer-events:none}
 .luce{position:absolute;inset:0;background:#e6e5e2;opacity:0;pointer-events:none}
 .stanza-testo{position:absolute;left:2.5rem;top:2.25rem;right:2.5rem}
 .stanza h1{font-size:7.25rem;letter-spacing:-.055em;line-height:.95}
@@ -307,7 +310,6 @@ html:has(.in-stanza){background:#5b4a3c}
 .scorri i{position:relative;width:1px;height:2.75rem;background:rgba(255,255,255,.45)}
 .scorri i::after{content:"";position:absolute;left:-.1875rem;top:0;width:.4375rem;height:.4375rem;border-radius:50%;background:var(--arancio);animation:scende 2.2s var(--curva) infinite}
 @keyframes scende{from{transform:none;opacity:0}20%{opacity:1}75%{transform:translateY(2.3125rem);opacity:1}to{transform:translateY(2.3125rem);opacity:0}}
-.stanza .lingue{grid-column:3;justify-self:end;background:rgba(28,28,27,.66)}.stanza .lingue a:not([aria-current]){color:#fff}
 
 /* dal video alla scrivania: dissolvenza tra le due pagine, dove il browser la conosce */
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
@@ -344,8 +346,6 @@ html:has(.in-stanza){background:#5b4a3c}
   .cartelle{grid-template-columns:repeat(3,1fr)}
   .intro{gap:2rem}
   .affianca{grid-template-columns:20rem 1fr}.affianca .apertura img{min-height:30rem}
-  [data-vista=elenco] .cartelle a{grid-template-columns:4rem 1.3fr 1.2fr 12rem;grid-template-areas:"anno nome tipo vista"}
-  [data-vista=elenco] .v-luogo,[data-vista=elenco] .v-premio{display:none}
   .pf-copertina{min-height:26rem}
   .pf-copertina h1{font-size:9.25rem}.pf-copertina h1 svg{width:10rem}
   .pf-sezione>h2,.pf-fine h2{font-size:5rem}
@@ -353,6 +353,14 @@ html:has(.in-stanza){background:#5b4a3c}
   .pf-profilo,.pf-percorso{grid-template-columns:10rem 1fr;column-gap:2rem}
 }
 
+/* tablet: le stesse righe del computer; il premio passa fra le informazioni della riga ampliata */
+@media (min-width:601px) and (max-width:1023px){
+  [data-vista=elenco] .cartelle{--col:3.75rem 1.35fr 1.2fr 1.2fr}
+  [data-vista=elenco] .cartelle a{grid-template-areas:"anno nome tipo luogo" "altro altro altro altro"}
+  [data-vista=elenco] .v-premio{display:none}
+  .v-frase{grid-column:2/-1;padding:0}.v-fatti{grid-column:2/-1;margin-top:.375rem}
+  .v-fatti>.solo-stretto{display:grid}.v-fatti>span{grid-template-columns:8rem 1fr}
+}
 @media (min-width:601px) and (max-width:1023px){.fogli[data-n="12"]>:is(:nth-child(1),:nth-child(7),:nth-child(11)){grid-column:span 2}}
 
 /* ---------- telefono ---------- */
@@ -404,7 +412,7 @@ html:has(.in-stanza){background:#5b4a3c}
   .cartelle{grid-template-columns:1fr 1fr;gap:1.5rem 1rem}
   [data-vista=elenco] .cartelle a{grid-template-columns:1fr 8.5rem;grid-template-areas:"nome vista" "tipo vista";grid-template-rows:auto auto;align-content:center;gap:.125rem 1rem;height:4.5rem}
   [data-vista=elenco] b{align-self:end;font-size:1.0625rem}[data-vista=elenco] .v-tipo{align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  [data-vista=elenco] .v-anno{display:none}
+  [data-vista=elenco] :is(.v-anno,.v-luogo,.v-premio){display:none}
   [data-vista=elenco] .cartella{height:4.5rem}
   .pf-copertina{grid-template-columns:1fr;min-height:calc(100svh - 14rem);padding:1.5rem 1.25rem}
   .pf-copertina h1{font-size:5.5rem;display:block}.pf-copertina h1 svg{display:block;width:6.5rem;margin-bottom:1.25rem}
