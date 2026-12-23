@@ -7,7 +7,7 @@
 :root{
   /* colori */
   --ink:#1c1c1b; --soft:#66635e; --faint:#8b877f; --line:#e2e0db; --bg:#ffffff;
-  --arancio:#ec6608; --bruciato:#a84500; /* l'arancio quando è testo: si legge su bianco e su pietra */ --carta:#efeeeb; --schermo:#e6e5e2;
+  --arancio:#ec6608; --carta:#efeeeb; --schermo:#e6e5e2;
   /* smussi */
   --r-s:calc(8rem/16); --r-l:1rem; --r-tondo:999px;
   /* movimento: una curva, tre durate */
