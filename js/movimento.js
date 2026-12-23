@@ -17,17 +17,17 @@ window.VD = (() => {
       return a;
     } catch { /* senza animazione il sito funziona lo stesso */ }
   }
-  function lottieIn(radice) {
-    radice.querySelectorAll("[data-lottie]:not([data-pronta])").forEach(async el => {
-      el.dataset.pronta = "1";
-      const a = await lottie(el, el.dataset.lottie, el.dataset.lottie === "scorri");
-      if (a && el.dataset.lottie === "cartella") el.addEventListener("mouseenter", () => a.goToAndPlay(0, true));
-    });
-  }
   // telefono: tutto lo schermo, senza le barre del browser, dove il browser lo permette (non su iPhone)
   const schermoIntero = () => document.fullscreenEnabled ? document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {}) : Promise.resolve();
   // le immagini non si salvano dal menu contestuale né trascinandole
   const protetta = ev => { if (ev.target.closest && ev.target.closest("img,canvas,video,.apri-lente,.lente,.giro-scena,.stanza,.pf-foto,.carta")) ev.preventDefault(); };
+  // la lingua è un cursore: un tocco ovunque lo sposta, poi si cambia pagina
+  document.addEventListener("click", ev => {
+    const s = ev.target.closest(".lingue"); if (!s || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault(); if (s.classList.contains("cambia")) return;
+    const altra = s.querySelector("a:not([aria-current])"); s.classList.add("cambia");
+    setTimeout(() => { location.href = altra.href; setTimeout(() => s.classList.remove("cambia"), 1500); }, fermo ? 0 : 220);
+  });
   if (!window.VD) { addEventListener("contextmenu", protetta); addEventListener("dragstart", protetta); }
-  return { fermo, CURVA, lottie, lottieIn, schermoIntero };
+  return { fermo, CURVA, lottie, schermoIntero };
 })();

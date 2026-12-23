@@ -28,14 +28,17 @@ window.RACCOLTA = (() => {
       const pezzi = [...r.children], prima = new Map();
       if (moto) pezzi.forEach(x => { if (!x.hidden) prima.set(x, x.getBoundingClientRect()); });
       pezzi.sort(ordini[stato.ordine] || posto);
+      // quelli nascosti in coda: la posizione nel mosaico dipende dal posto fra i visibili (css/mosaico.css)
+      pezzi.sort((a, b) => !passa(a) - !passa(b));
       const uguale = pezzi.every((x, i) => x === r.children[i]);
       if (!uguale) { if (r.classList.contains("fogli")) document.body.classList.add("senza-posa"); r.append(...pezzi); }
       let n = 0;
       pezzi.forEach(x => {
         x.hidden = !passa(x);
         if (x.hidden || !x.classList.contains("foglio")) { n += !x.hidden; return; }
-        x.style.setProperty("--c", n % 4); x.style.setProperty("--l", Math.floor(n / 4)); x.style.left = x.style.top = ""; n++;
+        x.style.left = x.style.top = ""; n++;
       });
+      if (r.classList.contains("fogli")) { r.dataset.n = n; r.dataset.ordine = stato.ordine; }
       const c = r.parentElement.querySelector(".conto");
       if (c) c.textContent = `${n} ${n === 1 ? c.dataset.uno : c.dataset.molti}.`;
       if (moto && !VD.fermo) pezzi.forEach(x => {
@@ -66,6 +69,12 @@ window.RACCOLTA = (() => {
     g.addEventListener("pointerenter", ev => { if (ev.pointerType === "mouse" && !ev.buttons) { clearTimeout(attesa); attesa = setTimeout(mostra, 110, g); } });
     g.addEventListener("pointerleave", () => clearTimeout(attesa));
     g.addEventListener("focus", () => mostra(g));
+  });
+
+  // nell'elenco la fotografia riempie tutta la riga: al primo passaggio si prende grande
+  document.addEventListener("pointerover", ev => {
+    const i = ev.target.closest && ev.target.closest("[data-vista=elenco] .cartelle a"), im = i && i.querySelector("img");
+    if (im && im.sizes !== "76rem") im.sizes = "76rem";
   });
 
   document.addEventListener("click", ev => {

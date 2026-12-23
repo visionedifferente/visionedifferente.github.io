@@ -58,7 +58,7 @@
     const allarga = () => { if (largo.matches) f.classList.toggle("intera"); };
     f.querySelector(".allarga").addEventListener("click", allarga);
     f.querySelector(".finestra-testa").addEventListener("dblclick", ev => { if (!ev.target.closest(".tasto")) allarga(); });
-    VD.lottieIn(f); VD.giro(f); RACCOLTA.applica(f);
+    VD.giro(f); RACCOLTA.applica(f);
   }
   function chiudi(f, indirizzo = true) {
     if (!f || f.classList.contains("via")) return;
