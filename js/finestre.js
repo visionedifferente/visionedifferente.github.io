@@ -16,7 +16,7 @@
     if (corrente && corrente !== qui) { punti.set(corrente, y); if (!largo.matches) scrollTo(0, punti.get(qui) || 0); }
     corrente = qui;
     const p = f ? f.dataset.percorso : VUOTA;
-    document.title = f ? `${f.dataset.titolo} — visionedifferente` : "visionedifferente";
+    document.title = (f || casa).dataset.pagina;
     document.querySelectorAll(".menu a").forEach(a => {
       const sez = f && f.classList.contains("scheda") ? base + "/progetti/" : p;
       a.getAttribute("href") === sez ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");

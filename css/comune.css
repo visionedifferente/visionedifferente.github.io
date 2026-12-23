@@ -7,7 +7,7 @@
 :root{
   /* colori */
   --ink:#1c1c1b; --soft:#66635e; --faint:#8b877f; --line:#e2e0db; --bg:#ffffff;
-  --arancio:#ec6608; --carta:#efeeeb; --schermo:#e6e5e2;
+  --arancio:#ec6608; --bruciato:#a84500; /* l'arancio quando è testo: si legge su bianco e su pietra */ --carta:#efeeeb; --schermo:#e6e5e2;
   /* smussi */
   --r-s:calc(8rem/16); --r-l:1rem; --r-tondo:999px;
   /* movimento: una curva, tre durate */
@@ -71,16 +71,17 @@ a:has(img),button:has(img){-webkit-touch-callout:none}
 
 /* lingua */
 .lingue{display:flex;gap:.25rem;font-weight:500;font-size:var(--c-mini)}
-.lingue a{padding:.375rem;color:var(--faint)}
+.lingue a{padding:.375rem;color:var(--soft)}
 .lingue a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--arancio);text-decoration-thickness:2px;text-underline-offset:.3em}
 
 /* piede arancione */
 .piede{background:var(--arancio);color:var(--ink);margin-top:6rem;padding:2.5rem 2.5rem 2rem;font-size:max(13px,.875rem)}
 .piede-dentro{display:grid;grid-template-columns:1.7fr 1fr 1fr auto;gap:2rem}
 .piede .marchio{font-size:1.25rem;margin-bottom:.375rem}
-.piede .etichetta{margin-bottom:.625rem;color:#fff}
-.piede li{margin-bottom:.375rem;overflow-wrap:anywhere}
-@media (max-width:1023px){.piede-dentro{grid-template-columns:1fr 1fr auto}.piede-marchio{grid-column:1/-1}}
-@media (max-width:600px){.piede{padding:2rem 1.25rem 7rem;margin-top:4rem}.piede-dentro{grid-template-columns:1fr 1fr;gap:1.75rem 1.25rem}.piede-dentro>div:last-child{grid-column:1/-1}.piede li{margin-bottom:.625rem}}
+.piede .etichetta{margin-bottom:.375rem;font-weight:600}
+.piede li{overflow-wrap:anywhere}
+.piede li a,.piede li>span{display:inline-flex;flex-direction:column;justify-content:center;min-height:max(26px,1.75rem)}
+@media (max-width:1023px){.piede li a,.piede li>span{min-height:44px;min-width:44px}.piede-dentro{grid-template-columns:1fr 1fr auto}.piede-marchio{grid-column:1/-1}}
+@media (max-width:600px){.piede{padding:2rem 1.25rem 7rem;margin-top:4rem}.piede-dentro{grid-template-columns:1fr 1fr;gap:1.75rem 1.25rem}.piede-dentro>div:last-child{grid-column:1/-1}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
