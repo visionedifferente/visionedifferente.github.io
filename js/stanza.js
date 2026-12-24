@@ -63,6 +63,7 @@
   function chiudi(ms) { // copre tutto col colore di fondo della scrivania, poi ci si passa
     if (uscita || chiudi.via) return; chiudi.via = true;
     const l = st.querySelector(".luce"); l.style.transition = `opacity ${ms}ms linear`; l.offsetWidth; l.style.opacity = 1;
+    const c = document.querySelector("meta[name=theme-color]"); if (c) c.content = "#e6e5e2";
     setTimeout(vai, ms + 30);
   }
   async function parti() {

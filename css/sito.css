@@ -65,7 +65,7 @@ html,body{height:100%;background:#000}
 .piano .foglio-altro{display:none}
 .nota{margin-top:1rem;color:var(--soft)}
 @media (hover:hover){.foglio:hover{transform:translateY(-.25rem)}.foglio:hover img{box-shadow:0 1px 2px rgba(0,0,0,.1),0 2rem 2.5rem -1.25rem rgba(0,0,0,.45)}.foglio:hover .foglio-nome{color:var(--arancio)}}
-.foglio.presa{transition:none;cursor:grabbing;z-index:5}
+.foglio.presa{transition:none;animation:none;cursor:grabbing;z-index:5;will-change:translate}
 @keyframes posa{from{opacity:0;transform:translateY(2.5rem) rotate(calc((var(--k,1) - 1.5)*2deg))}}
 .senza-posa .foglio{animation:none}
 /* arrivo dalla stanza: la scrivania si disegna intera sotto un velo del colore di fondo, poi si dissolve solo il velo (così niente scatti) */
@@ -348,7 +348,8 @@ figcaption{margin-top:.5rem;font-family:var(--mono);font-size:var(--c-mini);colo
 .lente small{position:absolute;left:50%;bottom:1.25rem;transform:translateX(-50%);font-family:var(--mono);font-size:var(--c-mini);background:#fff;padding:.375rem .75rem;border-radius:var(--r-tondo)}
 
 /* ---------- stanza ---------- */
-html:has(.in-stanza){background:#5b4a3c}
+/* i due colori sono quelli dei bordi dell'immagine: così le barre del telefono la continuano invece di tagliarla */
+html:has(.in-stanza){background:#67523f linear-gradient(#67523f 40%,#8f765d 60%) fixed}
 .stanza{position:fixed;inset:0;cursor:pointer;touch-action:pinch-zoom;overscroll-behavior:none;user-select:none;-webkit-user-select:none;overflow:hidden;background:#5b4a3c;color:#fff}
 .stanza picture,.stanza #veduta{position:absolute;inset:0;width:100%;height:100%}
 .stanza #veduta,#corsa{object-fit:cover;max-width:none}
@@ -486,8 +487,9 @@ html:has(.in-stanza){background:#5b4a3c}
   .gruppo-testa{display:block}.gruppo-testa p{text-align:left;margin-top:.25rem}
   .chiusura{display:block}.chiusura .btn-pieno{margin-top:1.25rem}
   /* la stanza arriva fin sotto le barre; i pulsanti restano nella parte sempre visibile */
-  body.in-stanza{background:#5b4a3c}
-  .stanza{inset:0 0 auto;height:100lvh}
+  /* assoluta e non fissa: Safari fa passare sotto le sue barre solo ciò che scorre con la pagina */
+  body.in-stanza{background:#67523f;height:100lvh;overflow:clip}
+  .stanza{position:absolute;inset:0 0 auto;height:100lvh;background:none}
   .stanza-sotto{bottom:calc(100lvh - 100svh + 1.5rem + env(safe-area-inset-bottom))!important}
   .stanza h1{font-size:2.875rem}
   .stanza-testo{left:1.25rem;right:1.25rem;top:calc(1.5rem + env(safe-area-inset-top))}

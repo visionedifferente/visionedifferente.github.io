@@ -1,0 +1,85 @@
+/* Darkless: nero e bianco, come il marchio; l'unico colore è quello della lampada. Titoli in Apertura e Azo Mono (tracciati), testo in JetBrains Mono. */
+html:has(.darkless),.darkless{height:auto;background:#000}
+.darkless{--grigio:#a3a3a3;--curva-luce:cubic-bezier(.4,0,.2,1);color:#fff;overflow-x:clip;font-family:var(--mono)}
+.darkless ::selection{background:#fff;color:#000}
+.darkless :focus-visible{outline-color:#fff}
+.dk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dk-barra{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:1.25rem 2.5rem;font-size:max(13px,.875rem)}
+.dk-barra>a{display:flex;align-items:center;min-height:44px}
+.dk-barra .lingue{background:rgba(255,255,255,.16)}.dk-barra .lingue::before{background:#fff}
+.dk-barra .lingue a{color:#fff}.dk-barra .lingue a[aria-current]{color:#000}
+
+/* apertura: scorrendo, la nebbia della montagna lascia il posto alla luce della lampada */
+.dk-palco{position:relative;height:100vh;height:100lvh;min-height:34rem;overflow:hidden;background:#000}
+.dk-viva .dk-apertura{height:340vh}
+.dk-viva .dk-palco{position:sticky;top:0}
+.dk-nebbia{position:absolute;inset:0;isolation:isolate}
+.dk-nebbia :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dk-nebbia video{opacity:0;transition:opacity 1.4s linear}.dk-nebbia video.va{opacity:1}
+.dk-nebbia::after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.2) 40%,rgba(0,0,0,.3) 70%,rgba(0,0,0,.6))}
+.dk-lampada{position:absolute;inset:0;overflow:hidden}
+.dk-lampada img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.dk-lampada canvas{position:absolute;left:0;top:0;max-width:none;image-rendering:pixelated;display:none}.dk-lampada canvas.pronta{display:block}
+.dk-viva .dk-lampada img{opacity:0}
+.dk-palco .dk-lampada img{object-position:50% 100%}
+.dk-palco .dk-lampada::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000,rgba(0,0,0,0) 30%)}
+.dk-viva .dk-palco .dk-lampada::after{opacity:0;transition:opacity 1.2s linear}.dk-viva .dk-palco.posa .dk-lampada::after{opacity:1}
+.dk-logo{position:absolute;z-index:2;left:50%;top:50%;width:8.5rem;translate:-50% -50%}
+.dk-logo svg{display:block;width:100%;height:auto;fill:#fff;animation:dk-concede 2.4s var(--curva-luce)}
+@keyframes dk-concede{from{opacity:0}}
+html:not(.dk-viva) .dk-palco :is(.dk-nebbia,.dk-logo,.dk-scorri){display:none}
+.dk-scorri{position:absolute;z-index:2;left:50%;bottom:calc(100lvh - 100svh + 2rem);width:1px;height:3rem;background:rgba(255,255,255,.35);overflow:clip}
+.dk-scorri::after{content:"";position:absolute;inset:0;background:#fff;animation:dk-scende 2.8s var(--curva-luce) infinite}
+@keyframes dk-scende{from{translate:0 -100%}to{translate:0 100%}}
+
+/* il manifesto: nero su bianco, riga per riga; l'ultima arriva dopo, con calma */
+.dk-testo{position:absolute;z-index:2;left:2.5rem;bottom:calc(100lvh - 100svh + 3rem);width:36rem;max-width:calc(100% - 5rem)}
+.dk-titolo{--corpo:min(4.25rem,calc((100vw - 2.5rem)/9));margin:0 0 1.5rem}
+.dk-titolo svg{display:block;height:calc(var(--corpo)*1.02);width:auto;background:#fff;margin-bottom:-.5px}
+.dk-testo>p{font-size:max(14px,.9375rem);line-height:1.55;max-width:31rem;color:#dadada}
+.dk-viva .dk-titolo svg{clip-path:inset(0 100% 0 0);transition:clip-path .5s var(--curva-luce)}
+.dk-viva .dk-testo :is(p,.dk-btn){opacity:0;transition:opacity .5s linear,background .4s,color .4s}
+.dk-viva .dk-testo:not(.dice){visibility:hidden;transition:visibility 0s .5s}
+.dk-viva .dice .dk-titolo svg{clip-path:inset(0);transition-duration:1.1s}
+.dk-viva .dice .dk-titolo svg:nth-of-type(2){transition-delay:.22s}.dk-viva .dice .dk-titolo svg:nth-of-type(3){transition-delay:1.15s;transition-duration:1.5s}
+.dk-viva .dice :is(p,.dk-btn){opacity:1;transition:opacity 1.2s linear 1.9s,background .4s,color .4s}
+.dk-btn{display:inline-flex;align-items:center;min-height:max(44px,2.875rem);margin-top:1.5rem;padding:0 1.25rem;background:#fff;color:#000;font-weight:600;font-size:max(14px,.9375rem);transition:background .4s,color .4s;box-shadow:inset 0 0 0 1px #fff}
+.dk-btn:hover,.dk-btn:active{background:#000;color:#fff}
+
+.dk-credo{padding:12rem 2.5rem}
+.dk-credo p{font-size:2.375rem;line-height:1.42;max-width:62rem;margin:0 auto}
+.dk-p{white-space:nowrap}.dk-p svg{height:1.328em;width:auto;vertical-align:-.303em;fill:#fff;display:inline-block}
+
+.dk-foto{display:grid;grid-template-columns:5fr 6fr;grid-template-rows:1fr 1fr;gap:1.25rem;padding:0 2.5rem}
+.dk-foto figure{position:relative;min-height:0;overflow:hidden}
+.dk-fronte{grid-row:1/3;aspect-ratio:2/3}
+
+/* la fine torna nella nebbia */
+.dk-fine{position:relative;margin-top:8rem;height:100vh;height:100svh;min-height:30rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.25rem}
+.dk-fine .dk-nebbia::after{background:linear-gradient(#000,rgba(0,0,0,.35) 40%,rgba(0,0,0,.35) 60%,#000)}
+.dk-fine>svg{position:relative;width:7rem;height:auto;fill:#fff}
+.dk-fine .dk-btn{position:relative;margin:0}
+.dk-piede{padding:.75rem 2.5rem calc(1rem + env(safe-area-inset-bottom));font-size:max(12px,.8125rem);color:var(--grigio)}
+.dk-piede ul{display:flex;flex-wrap:wrap;gap:0 2rem}
+.dk-piede li a{display:flex;align-items:center;min-height:30px;transition:color .3s}.dk-piede li a:hover{color:#fff}
+
+/* i moduli restano gli stessi, in bianco e nero */
+.darkless .contatto{font-family:var(--sans,inherit);--arancio:#000}
+.darkless .contatto::backdrop{background:rgba(0,0,0,.66)}
+.darkless .modulo .btn-pieno{background:#000;color:#fff}.darkless .modulo .btn-pieno:hover{background:#3a3a3a;color:#fff}
+
+@media (orientation:portrait){
+  .dk-testo{max-width:calc(100% - 5rem)}
+  .dk-palco .dk-lampada img{object-position:50% 62%}
+}
+@media (max-width:600px){
+  .dk-barra{padding:.75rem 1.25rem}
+  .dk-logo{width:6.5rem}
+  .dk-testo{left:1.25rem;max-width:calc(100% - 2.5rem);bottom:calc(100lvh - 100svh + 1.75rem)}
+  .dk-titolo{margin-bottom:1rem}.dk-btn{margin-top:1.125rem}
+  .dk-credo{padding:7rem 1.25rem}.dk-credo p{font-size:min(1.4375rem,6vw)}
+  .dk-foto{display:block;padding:0 1.25rem}.dk-foto figure+figure{margin-top:1rem}
+  .dk-dorso,.dk-mano{aspect-ratio:3/2}
+  .dk-fine{margin-top:4rem;height:80svh}.dk-fine>svg{width:5.5rem}
+  .dk-piede{padding-inline:1.25rem}.dk-piede ul{gap:0 1.5rem}
+}

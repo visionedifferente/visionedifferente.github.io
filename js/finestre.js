@@ -135,16 +135,16 @@
   // cambiando impaginato, le posizioni date a mano non valgono più
   grande.addEventListener("change", () => { tutte().forEach(f => { ["left", "top", "width", "height"].forEach(k => { f.style[k] = ""; }); }); document.querySelectorAll(".foglio").forEach(g => { g.style.left = g.style.top = ""; }); });
 
-  // i fogli sulla scrivania si spostano
+  // i fogli sulla scrivania si spostano: seguono il puntatore senza ricalcolare la pagina, la posizione si scrive alla fine
   document.querySelectorAll(".foglio").forEach(g => {
-    let x, y, mosso;
-    trascina(g, ev => { if (!grande.matches) return false; x = g.offsetLeft; y = g.offsetTop; mosso = false; saltaClic = false; }, (dx, dy) => {
-      if (!mosso && Math.hypot(dx, dy) < 6) return;
+    let x, y, px = 0, py = 0, mosso, W, H, w;
+    g.draggable = false;
+    trascina(g, ev => { if (!grande.matches) return false; x = g.offsetLeft; y = g.offsetTop; w = g.offsetWidth; W = g.offsetParent.clientWidth; H = g.offsetParent.clientHeight; px = py = 0; mosso = false; saltaClic = false; }, (dx, dy) => {
+      if (!mosso && Math.hypot(dx, dy) < 3) return;
       if (!mosso) { mosso = true; saltaClic = true; ricorda(); g.classList.add("presa"); g.style.zIndex = ++passoFoglio; }
-      const p = g.offsetParent;
-      g.style.left = Math.max(-g.offsetWidth / 2, Math.min(p.clientWidth - g.offsetWidth / 2, x + dx)) + "px";
-      g.style.top = Math.max(0, Math.min(p.clientHeight - 40, y + dy)) + "px";
-    }, () => { g.classList.remove("presa"); setTimeout(() => { saltaClic = false; }, 0); });
+      px = Math.max(-w / 2, Math.min(W - w / 2, x + dx)) - x; py = Math.max(0, Math.min(H - 40, y + dy)) - y;
+      g.style.translate = `${px}px ${py}px`;
+    }, () => { if (mosso) { g.style.left = x + px + "px"; g.style.top = y + py + "px"; g.style.translate = ""; } g.classList.remove("presa"); setTimeout(() => { saltaClic = false; }, 0); });
   });
   let passoFoglio = 1;
 
@@ -161,7 +161,7 @@
     const x = g.offsetLeft + g.offsetWidth * .5, y = g.offsetTop + g.offsetHeight * .45, dx = 4.5 * u, dy = 5.5 * u;
     const m = document.createElement("div"); m.className = "invito"; m.setAttribute("aria-hidden", "true");
     m.innerHTML = "<i></i><b></b>"; m.lastChild.textContent = piano.dataset.trascina; piano.append(m);
-    const t = (a, b, s) => `translate(${a}px,${b}px) scale(${s})`, tempi = { duration: 3600, easing: "linear" }, E = "cubic-bezier(.5,0,.2,1)";
+    const t = (a, b, s) => `translate(${a}px,${b}px) scale(${s})`, tempi = { duration: 2200, easing: "linear" }, E = "cubic-bezier(.5,0,.2,1)";
     g.style.zIndex = ++passoFoglio;
     const moti = [
       m.animate([
@@ -182,7 +182,7 @@
     const via = () => { removeEventListener("pointerdown", via, true); removeEventListener("keydown", via, true); moti.forEach(a => a.cancel()); m.remove(); };
     moti[0].onfinish = via; addEventListener("pointerdown", via, true); addEventListener("keydown", via, true);
   }
-  setTimeout(invito, 1700);
+  setTimeout(invito, 1000);
 
   if ("scrollRestoration" in history && !largo.matches) history.scrollRestoration = "manual";
   const intero = document.querySelector(".schermo-intero"); if (intero && document.fullscreenEnabled && !largo.matches) intero.hidden = false;
