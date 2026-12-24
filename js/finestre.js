@@ -148,13 +148,15 @@
   });
   let passoFoglio = 1;
 
-  // l'invito a trascinare: una volta per visita, finché non si è spostato un foglio da soli
-  function ricorda() { try { localStorage.setItem("vd-trascinato", "1"); } catch {} }
+  // l'invito a trascinare: solo a chi entra (dalla stanza o da fuori), non a chi gira fra le pagine. Nulla resta scritto sul dispositivo
+  let spostato = false;
+  function ricorda() { spostato = true; }
+  try { localStorage.removeItem("vd-trascinato"); } catch {} // lo lasciavano le versioni di prima
+  const entrato = document.documentElement.classList.contains("ingresso") || ((performance.getEntriesByType("navigation")[0] || {}).type === "navigate" && !document.referrer.startsWith(location.origin + "/"));
   function invito() {
     const piano = document.getElementById("piano"), g = document.querySelectorAll(".foglio")[1];
-    try { if (localStorage.getItem("vd-trascinato") || sessionStorage.getItem("vd-invito")) return; } catch {}
+    if (spostato || !entrato) return;
     if (VD.fermo || !grande.matches || tutte().length || inArrivo.size || document.hidden) return;
-    try { sessionStorage.setItem("vd-invito", "1"); } catch {}
     const u = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const x = g.offsetLeft + g.offsetWidth * .5, y = g.offsetTop + g.offsetHeight * .45, dx = 4.5 * u, dy = 5.5 * u;
     const m = document.createElement("div"); m.className = "invito"; m.setAttribute("aria-hidden", "true");

@@ -323,13 +323,22 @@ figcaption{margin-top:.5rem;font-family:var(--mono);font-size:var(--c-mini);colo
 .modulo-consenso input{width:1.375rem;height:1.375rem;margin:0;accent-color:var(--arancio)}
 .modulo h2{outline:0}
 .modulo-invio{display:flex;justify-content:space-between;align-items:center;gap:1rem}
-.modulo-invio a{display:inline-flex;align-items:center;min-height:44px;font-size:max(13px,.875rem);text-decoration:underline;text-underline-offset:.2em}
+.modulo-privacy{display:inline-flex;align-items:center;min-height:44px;font-size:max(13px,.875rem);text-decoration:underline;text-underline-offset:.2em}
 .modulo form .modulo-impegno,.modulo form .modulo-carte{color:var(--ink)}
 .modulo .btn-pieno{min-height:44px}.modulo .btn-pieno:disabled{opacity:.6;cursor:default}
 .modulo form .modulo-errore{color:#b3261e;font-weight:500}.modulo-errore:empty{display:none}.modulo-errore a{text-decoration:underline}
 .modulo-fatto{margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--ink);outline:0}
 .modulo-fatto b{font-size:1.25rem;font-weight:600}.contatto .modulo-fatto p{margin-top:.375rem}
-.privacy h2{margin-top:2.25rem;font-size:1.25rem;font-weight:600;letter-spacing:-.02em}.privacy .pagina-testo h2+p,.privacy .pagina-testo p+p{margin-top:.625rem;max-width:42rem}
+.modulo-consenso+.modulo-privacy{justify-self:start;margin:-.875rem 0 -.5rem 2.125rem}
+/* fine moduli: da qui in su le regole vanno anche ad atlantico (strumenti/moduli_atlantico.py) */
+.privacy .pagina-testo h2{margin-top:2.75rem;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;scroll-margin-top:1.5rem}
+.privacy .pagina-testo :is(p,.pv-righe){max-width:44rem}
+.privacy .pagina-testo :is(h2+p,p+p,ul+p){margin-top:.75rem}
+.privacy .pagina-testo .pv-data{color:var(--soft);margin-top:.75rem}.privacy .pagina-testo .pv-data+p{margin-top:1.75rem}.privacy .pagina-testo a{text-decoration:underline;text-underline-offset:.2em}
+.pv-righe{margin-top:.875rem;border-top:1px solid var(--ink)}
+.pv-righe li{display:grid;grid-template-columns:1fr auto;column-gap:2rem;row-gap:.125rem;align-items:baseline;padding:.75rem 0;border-bottom:1px solid var(--line)}
+.pv-righe b{font-weight:600}.pv-righe span{grid-row:2;color:var(--soft)}.pv-righe strong{grid-row:1/3;grid-column:2;align-self:center;font-weight:600;text-align:right}
+@media (max-width:600px){.privacy .pagina-testo h2{scroll-margin-top:calc(var(--barra) + 4.25rem)}.pv-righe li{grid-template-columns:1fr}.pv-righe strong{grid-row:3;grid-column:1;text-align:left;margin-top:.25rem}}
 
 /* ---------- ingrandimento ---------- */
 .lente{position:fixed;inset:0;z-index:2000;background:rgba(230,229,226,.97);touch-action:none;cursor:grab;overflow:hidden}

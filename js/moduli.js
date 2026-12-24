@@ -2,7 +2,8 @@
 (() => {
   "use strict";
   const tutti = [...document.querySelectorAll(".modulo")]; if (!tutti.length || !tutti[0].showModal) return;
-  let sito = "visionedifferente", pagina = "", carte = "";
+  const sito = document.documentElement.dataset.sito || "visionedifferente"; // lo stesso file serve anche atlantico
+  let carte = "";
 
   function mostra(d) {
     document.querySelectorAll(".barra details[open]").forEach(x => { x.open = false; });
@@ -38,9 +39,9 @@
     if (d.id === "dimmi" ? email && !f.email.validity.valid : !email || !f.email.validity.valid) return errore(d, "email");
     if (d.id !== "dimmi" && !v.get("consenso")) return errore(d, "consenso");
     const dati = d.id === "dimmi"
-      ? { modulo: "segnala", tipo: v.get("tipo") || "", trovare: voto("trovare"), velocita: voto("velocita"), aspetto: voto("aspetto"), messaggio: v.get("messaggio"), sito, pagina: pagina || location.pathname, dispositivo: dispositivo(), schermo: `${innerWidth} × ${innerHeight}` }
-      : { modulo: "prenota", progetto: v.get("progetto"), nome: v.get("nome"), pezzi: +f.querySelector("output").textContent, composizione: carte, consenso: true };
-    Object.assign(dati, { email, lingua: d.dataset.lingua, ripeti: v.get("ripeti") });
+      ? { modulo: "segnala", tipo: v.get("tipo") || "", trovare: voto("trovare"), velocita: voto("velocita"), aspetto: voto("aspetto"), messaggio: v.get("messaggio"), sito, tecnici: !!v.get("tecnici"), ...(v.get("tecnici") && { dispositivo: dispositivo(), schermo: `${innerWidth} × ${innerHeight}` }) } // i dati tecnici si leggono solo con la casella spuntata
+      : { modulo: "prenota", progetto: v.get("progetto"), nome: v.get("nome"), pezzi: +f.querySelector("output").textContent, composizione: carte, consenso: true, versione: d.dataset.versione };
+    Object.assign(dati, { pagina: location.pathname, email, lingua: d.dataset.lingua, ripeti: v.get("ripeti") });
     const b = f.querySelector("[type=submit]"), scritta = b.textContent; errore(d, ""); b.disabled = true; b.textContent = d.dataset.invio;
     let esito = "altro";
     try {
@@ -59,7 +60,7 @@
   document.addEventListener("click", ev => {
     if (ev.target.closest("[data-diretto]")) return ev.stopImmediatePropagation(); // l'indirizzo nell'errore apre la posta
     const a = ev.target.closest("[data-modulo]"); if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-    ev.preventDefault(); ev.stopImmediatePropagation(); mostra(document.getElementById(a.dataset.modulo));
+    ev.preventDefault(); ev.stopImmediatePropagation(); carte = a.dataset.carte || ""; mostra(document.getElementById(a.dataset.modulo));
   }, true);
   tutti.forEach(d => {
     const f = d.querySelector("form"); conta(f, 0);
@@ -77,13 +78,4 @@
     f.addEventListener("change", ev => { if (ev.target.name === "tipo") domanda(f); });
     f.addEventListener("submit", ev => { ev.preventDefault(); if (!f.querySelector("[type=submit]").disabled) invia(d, f); });
   });
-
-  // da atlantico si arriva con ?modulo=dimmi&sito=atlantico&da=/componi/ oppure ?modulo=prenota-atlantico&carte=BBBBYYYL
-  const q = new URLSearchParams(location.search), d = tutti.find(x => x.id === q.get("modulo"));
-  if (d) {
-    if (q.get("sito") === "atlantico") { sito = "atlantico"; pagina = (q.get("da") || "/").slice(0, 200); }
-    if (/^[BYL]{8}$/.test(q.get("carte") || "")) carte = q.get("carte");
-    history.replaceState(history.state, "", location.pathname); mostra(d);
-    d.addEventListener("close", () => { sito = "visionedifferente"; pagina = ""; }, { once: true });
-  }
 })();

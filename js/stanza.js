@@ -44,7 +44,8 @@
   const gesti = new AbortController();
   function vai() {
     if (uscita) return; uscita = true; gesti.abort();
-    if (!pronta) { try { sessionStorage.setItem("vd-arrivo", "1"); } catch {} location.href = dopo; return; }
+    if (!pronta) { location.href = dopo + "#ingresso"; return; }
+    document.documentElement.classList.add("ingresso");
     // la scrivania prende il posto della stanza senza cambiare pagina: il fondo è lo stesso, non si vede nessuno stacco
     history.replaceState({}, "", dopo); document.title = pronta.title;
     const copioni = [...pronta.body.querySelectorAll("script")]; copioni.forEach(s => s.remove());
