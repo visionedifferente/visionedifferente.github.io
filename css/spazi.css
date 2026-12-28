@@ -1,0 +1,125 @@
+/* I due spazi di Fotografie: Viaggio settentrionale (vg) e Atlante fotografico (at). Fondo quasi nero, così risaltano le foto.
+   Senza movimento (o senza JavaScript) sono due pagine normali con le foto in fila; con .sp-viva lo scorrimento muove la scena. */
+html:has(.spazio){background:#0b0b0b}
+.spazio{--chiaro:#f2f0ec;--grigio:#aaa69f;background:#0b0b0b;color:var(--chiaro);overflow-x:clip}
+.spazio :focus-visible{outline-color:var(--arancio)}
+.sp-barra{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:1rem 2.5rem;padding-top:calc(1rem + env(safe-area-inset-top));font-size:max(14px,.9375rem);pointer-events:none}
+.at-sala.vicino::after,.stretta .at-sala::after{content:"";position:absolute;z-index:3;inset:auto 0 0;height:15rem;background:linear-gradient(transparent,rgba(8,8,8,.92) 62%);pointer-events:none}
+.sp-barra>*{pointer-events:auto}
+.sp-barra>a{display:flex;align-items:center;min-height:44px;font-weight:500;text-shadow:0 0 .75rem rgba(0,0,0,.55)}
+.sp-barra .lingue{background:rgba(20,20,20,.5)}.sp-barra .lingue::before{background:#fff}
+.sp-barra .lingue a{color:#fff;text-decoration:none}.sp-barra .lingue a[aria-current]{color:#000}
+.sp-scorri{display:grid;justify-items:center;gap:.625rem;width:max-content;font-size:max(14px,1rem)}
+.sp-scorri i{position:relative;width:1px;height:2.75rem;background:rgba(255,255,255,.4)}
+.sp-scorri i::after{content:"";position:absolute;left:-.1875rem;top:0;width:.4375rem;height:.4375rem;border-radius:50%;background:var(--arancio);animation:sp-scende 2.2s var(--curva) infinite}
+@keyframes sp-scende{from{transform:none;opacity:0}20%{opacity:1}75%{transform:translateY(2.3125rem);opacity:1}to{transform:translateY(2.3125rem);opacity:0}}
+.sp-piede{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem 3rem;padding:3rem 2.5rem calc(3rem + env(safe-area-inset-bottom));background:#0b0b0b;font-size:var(--c-lungo)}
+.sp-piede a{min-height:44px;display:inline-flex;align-items:center}
+@media (hover:hover){.spazio a:not(.lingue a):hover{color:var(--arancio)}}
+html:not(.sp-viva) :is(.sp-scorri,.vg-basso,.at-didascalia,.at-capitoli){display:none}
+
+/* ---------- viaggio ---------- */
+.vg-apertura h1,.at-ingresso h1{font-size:7.25rem;letter-spacing:-.055em;line-height:.95}
+.vg-apertura p{margin-top:1.25rem;font-size:var(--c-lungo);max-width:34rem}
+html:not(.sp-viva) .vg-palco{display:flex;flex-direction:column;gap:4rem;padding:7rem 2.5rem 4rem}
+html:not(.sp-viva) .vg-apertura{order:-1}
+html:not(.sp-viva) .vg-foto{display:grid;gap:4rem;justify-items:center}
+html:not(.sp-viva) .vg-foto img{width:auto;height:auto;max-width:100%;max-height:88vh;border-radius:var(--r-s)}
+.vg-foto figcaption,.vg-dove{font-size:var(--c-testo)}
+.vg-foto figcaption{margin-top:.75rem}
+.vg figcaption b,.vg-dove b{display:block;font-weight:600}.vg figcaption span,.vg-dove span{color:var(--grigio)}
+.sp-viva .vg-palco{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#000}
+.sp-viva .vg-foto,.sp-viva .vg-foto figure{position:absolute;inset:0}
+.sp-viva .vg-foto figure{transform-origin:0 0;overflow:hidden;will-change:transform;visibility:hidden}
+.sp-viva .vg-foto figure.c{visibility:visible}
+.sp-viva .vg-foto figure:first-child{visibility:visible}
+.sp-viva .vg-foto figure:not(.d):not(:first-child) img{display:none}
+.sp-viva .vg-foto img{position:absolute;max-width:none;width:100%;height:100%;object-fit:cover}
+.sp-viva .vg-foto figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sp-viva .vg-apertura{position:absolute;left:2.5rem;right:2.5rem;top:6rem}
+.sp-viva .vg-apertura .sp-scorri{position:absolute;left:50%;translate:-50%;top:calc(100svh - 12.5rem)}
+.vg-basso{position:absolute;left:0;right:0;bottom:calc(100lvh - 100svh);display:flex;justify-content:space-between;align-items:flex-end;padding:0 2.5rem calc(2rem + env(safe-area-inset-bottom));pointer-events:none}
+.vg-dove{font-size:var(--c-lungo);line-height:1.35;text-shadow:0 0 .25rem rgba(0,0,0,.45),0 0 1rem rgba(0,0,0,.6);transition:opacity .25s linear}
+.vg-dove span{color:#fff}
+.vg-dove.muta{opacity:0}
+/* un velo in alto e in basso, perché le scritte si leggano anche sulle foto chiare */
+.sp-viva .vg-palco::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.42),transparent 8rem,transparent calc(100% - 15rem),rgba(0,0,0,.5))}
+.vg-apertura,.vg-basso{z-index:1}
+.vg-mappa{width:13.5rem;height:auto;border-radius:var(--r-l);background:rgba(12,12,12,.62);display:block}
+.vg-terra{fill:var(--arancio)}
+.vg-via,.vg-fatta{fill:none;stroke:#fff;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}.vg-via{opacity:.38}
+.vg-tappa{fill:#fff}
+.vg-qui{fill:#fff;stroke:#0b0b0b;stroke-width:5}
+
+/* ---------- atlante ---------- */
+.at-parete b,.at-didascalia b{display:block;font-weight:600}
+.spazio figcaption{margin:0;font-family:var(--sans);color:var(--chiaro)}
+html:not(.sp-viva) .at-mondo{display:grid;gap:5rem;padding:7rem 2.5rem 4rem}
+html:not(.sp-viva) .at-parete{display:grid;gap:3rem}
+html:not(.sp-viva) .at-parete button{cursor:default;display:block;width:100%}
+html:not(.sp-viva) .at-parete img{width:auto;height:auto;max-width:100%;max-height:88vh}
+html:not(.sp-viva) .at figcaption{margin-top:.75rem}
+.at figcaption span,.at-didascalia span{color:var(--grigio)}
+.at-titolo h2{font-size:4.25rem;font-weight:600;letter-spacing:-.04em;line-height:1.02}
+.at-ingresso p{margin-top:1.25rem;font-size:var(--c-lungo);max-width:34rem}.at-ingresso .at-crediti{color:var(--grigio)}
+.at-uscita{font-size:1.75rem;font-weight:500;letter-spacing:-.02em}.at-uscita p+p{margin-top:.75rem}
+.at-uscita a{display:inline-flex;align-items:center;gap:.25rem;min-height:44px}
+
+/* la sala: --u è la misura di un'unità di parete (il libro aperto è largo 1049 unità), decisa da atlante.js */
+.sp-viva .at-sala{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;perspective:var(--p,1400px);background:#080808}
+.sp-viva .at-mondo{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.sp-viva .at-parete{position:absolute;left:calc(-580*var(--u));top:calc(-450*var(--u) - var(--e,0px));width:calc(1160*var(--u));height:calc(930*var(--u) + 2*var(--e,0px));transform-style:preserve-3d;background-color:#1d1c1a;background-image:var(--luci,none)}
+.sp-viva .at-parete:not(.c){display:none}
+/* lo spessore della parete e la luce che cade a terra */
+.sp-viva .at-parete::before{content:"";position:absolute;top:0;height:100%;width:calc(46*var(--u));background:#100f0e;transform-origin:0 0;left:0;transform:rotateY(90deg)}
+.sp-viva .at-parete.a-manca::before{left:100%}
+.at-terra{position:absolute;left:-25%;width:150%;top:100%;height:calc(900*var(--u));transform-origin:0 0;transform:rotateX(-90deg);background:radial-gradient(60% 75% at 50% 0,rgba(214,204,190,.17),rgba(214,204,190,.05) 55%,transparent 100%);pointer-events:none}
+.at-buio{position:absolute;inset:0;background:#080808;transform:translateZ(1.5px);pointer-events:none;will-change:opacity;opacity:0}
+.sp-viva .at-parete figure{position:absolute;left:calc((var(--x) + 55.5)*var(--u));top:calc((var(--y) + 74.5)*var(--u) + var(--e,0px));width:calc(var(--l)*var(--u));height:calc(var(--a)*var(--u));transform:translateZ(1px)}
+.sp-viva .at-parete button{display:block;width:100%;height:100%;cursor:zoom-in;box-shadow:0 0 0 calc(1*var(--u)) rgba(0,0,0,.35),0 calc(6*var(--u)) calc(16*var(--u)) rgba(0,0,0,.5)}
+.sp-viva .vicino .at-parete button{cursor:zoom-out}
+.sp-viva .at-parete img{width:100%;height:100%;object-fit:cover;will-change:transform}
+.sp-viva .at-parete figcaption{position:absolute;font-size:max(13px,calc(12*var(--u)));line-height:1.25;white-space:nowrap;left:0;top:calc(100% + .2em)}
+.sp-viva .at-parete .sotto figcaption :is(b,span){display:inline}.sp-viva .at-parete .sotto b::after{content:"  ";white-space:pre}
+.sp-viva .at-parete :is(.destra,.sinistra) figcaption{top:auto;bottom:0;white-space:normal;width:calc(150*var(--u))}
+.sp-viva .at-parete .destra figcaption{left:calc(100% + 10*var(--u))}
+.sp-viva .at-parete .sinistra figcaption{left:auto;right:calc(100% + 10*var(--u));text-align:right}
+.sp-viva :is(.at-titolo,.at-ingresso,.at-uscita){display:flex;flex-direction:column;justify-content:center;padding:0 calc(80*var(--u))}
+.sp-viva .at-titolo h2{font-size:calc(84*var(--u));max-width:9em;text-wrap:balance}
+.sp-viva .at-ingresso h1{font-size:calc(128*var(--u))}
+.sp-viva .at-ingresso p{font-size:max(15px,calc(19*var(--u)));max-width:32em}
+.sp-viva .at-ingresso .sp-scorri{position:absolute;left:50%;bottom:calc(40*var(--u) + var(--e,0px)*.62);translate:-50%}
+.sp-viva :is(.at-titolo,.at-ingresso){background-image:radial-gradient(70% 75% at 42% 48%,rgba(255,246,232,.14),rgba(255,246,232,.05) 55%,transparent 100%)}
+.at-capitoli{position:absolute;z-index:4;left:0;right:0;bottom:calc(100lvh - 100svh);display:flex;justify-content:center;gap:0 2rem;padding:.5rem 2.5rem calc(1rem + env(safe-area-inset-bottom));font-size:max(13px,.8125rem);color:var(--grigio);background:linear-gradient(transparent,rgba(8,8,8,.85) 60%)}
+.at-capitoli{transition:opacity .4s linear}.in-ingresso .at-capitoli:not(:focus-within){opacity:0}
+.at-capitoli a{display:flex;align-items:center;min-height:44px;transition:color var(--t1)}
+.at-capitoli a[aria-current]{color:#fff}
+.at-didascalia{display:none}
+
+@media (max-width:1023px){.vg-apertura h1,.at-ingresso h1{font-size:5rem}.at-capitoli{gap:0 1.25rem}}
+@media (max-width:600px){
+  .sp-barra{padding-inline:1.25rem}.sp-piede{padding-inline:1.25rem;flex-direction:column}
+  .vg-apertura h1,html:not(.sp-viva) .at-ingresso h1{font-size:3.25rem}
+  .sp-viva .vg-apertura{left:1.25rem;right:1.25rem}.sp-viva .vg-apertura .sp-scorri{top:calc(100svh - 19rem)}
+  html:not(.sp-viva) :is(.vg-palco,.at-mondo){padding-inline:1.25rem}
+  .vg-basso{padding-inline:1.25rem;gap:1rem}.vg-mappa{width:8.5rem;flex:none}
+  html:not(.sp-viva) .at-titolo h2{font-size:2.5rem}
+}
+/* schermi stretti: una foto alla volta, la didascalia sta ferma in basso e i capitoli diventano cinque punti */
+.stretta .at-parete figcaption{display:none}
+.stretta .at-didascalia{display:block;position:absolute;z-index:4;left:1.25rem;right:1.25rem;bottom:calc(100lvh - 100svh + 4.25rem + env(safe-area-inset-bottom));font-size:var(--c-lungo);line-height:1.35;transition:opacity .25s linear}
+.stretta .at-didascalia.muta{opacity:0}
+.stretta .at-capitoli{gap:0;padding-inline:1rem;justify-content:flex-start;background:none}
+.stretta .at-capitoli a{width:44px;font-size:0;justify-content:center}
+.stretta .at-capitoli a::after{content:"";width:.5rem;height:.5rem;border-radius:50%;background:#fff;opacity:.35}
+.stretta .at-capitoli a[aria-current]::after{opacity:1;background:var(--arancio)}
+/* da vicino, con un clic: resta solo la foto, con la sua didascalia ferma in basso */
+.vicino .at-parete figcaption,.vicino .at-capitoli{opacity:0;pointer-events:none}
+.sp-viva .at-parete figcaption{transition:opacity .25s linear}
+html:not(.stretta) .vicino .at-didascalia{display:block;position:absolute;z-index:4;left:0;right:0;bottom:calc(100lvh - 100svh + 1.5rem);text-align:center;font-size:var(--c-testo);line-height:1.35}
+/* telefono girato */
+.bassa .at-capitoli{display:none}.bassa .at-didascalia{bottom:calc(1rem + env(safe-area-inset-bottom));left:2.5rem}
+.bassa .at-sala::after{height:7rem}
+@media (max-height:520px){.vg-mappa{width:9rem}.sp-viva .vg-apertura{top:4.5rem}.vg-apertura h1{font-size:3.5rem}.sp-viva .vg-apertura .sp-scorri{top:calc(100svh - 11rem)}}
+.sp-viva .at-parete figure{transition:opacity .4s linear}.vicino .at-parete figure:not(.scelta){opacity:.18}
+.sp-piede .sp-privacy,.at-uscita .sp-privacy{font-size:var(--c-testo);font-weight:400;letter-spacing:0;color:var(--grigio)}

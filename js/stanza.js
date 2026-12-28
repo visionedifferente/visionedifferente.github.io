@@ -15,20 +15,47 @@
   // tornando indietro col browser la pagina può essere ripresa a fine corsa
   addEventListener("pageshow", ev => { if (ev.persisted && document.querySelector(".stanza")) location.reload(); });
 
-  // il filmato si scarica in anticipo, della misura giusta per lo schermo; comincia dallo stesso fotogramma dell'immagine ferma
+  // il filmato si scarica tutto prima, della misura giusta per lo schermo: parte solo se è completo, così non può fermarsi a metà
   const ritto = matchMedia("(orientation:portrait)"), risparmio = navigator.connection && navigator.connection.saveData;
-  let film = null, partita = false, uscita = false;
+  let film = null, intero = false, manca = Infinity, partita = false, uscita = false, scarico = null;
   if (!VD.fermo && !risparmio) {
     film = document.createElement("video");
     film.muted = true; film.playsInline = true; film.preload = "auto"; film.id = "corsa"; film.setAttribute("aria-hidden", "true");
-    const prendi = () => {
+    film.addEventListener("canplaythrough", () => { intero = true; });
+    const prendi = async () => {
       if (partita) return;
+      if (scarico) scarico.abort();
+      const mio = scarico = new AbortController(); intero = false; manca = Infinity;
       const largo = Math.max(innerWidth, innerHeight * 16 / 9) * devicePixelRatio;
-      film.src = `/assets/stanza/${ritto.matches ? "verticale-1080" : largo > 1900 ? "orizzontale-2560" : "orizzontale-1600"}.mp4?v=${st.dataset.v}`;
+      try {
+        const r = await fetch(`/assets/stanza/${ritto.matches ? "verticale-1080" : largo > 1900 ? "orizzontale-2560" : "orizzontale-1600"}.mp4?v=${st.dataset.v}`, { signal: mio.signal });
+        if (!r.ok) return;
+        const tutto = +r.headers.get("content-length"), pezzi = [], lettore = r.body.getReader(), via = performance.now(); let presi = 0;
+        for (;;) {
+          const { done, value } = await lettore.read(); if (done) break;
+          pezzi.push(value); presi += value.length;
+          if (tutto) manca = (tutto - presi) * (performance.now() - via) / presi; // millisecondi che mancano, a occhio
+        }
+        if (mio.signal.aborted) return;
+        if (film.src) URL.revokeObjectURL(film.src);
+        film.src = URL.createObjectURL(new Blob(pezzi, { type: "video/mp4" })); manca = 0;
+      } catch {}
     };
-    const pronto = () => { prendi(); im.closest("picture").after(film); };
+    const pronto = () => { im.closest("picture").after(film); prendi(); };
     im.complete ? pronto() : im.addEventListener("load", pronto, { once: true });
     ritto.addEventListener("change", prendi);
+  }
+  // rete lenta, o filmato rifiutato dal telefono: ci si avvicina allo schermo del Mac con l'immagine stessa
+  function avvicina() {
+    if (uscita || avvicina.via) return; avvicina.via = true; if (scarico) scarico.abort();
+    const [x0, y0, x1, y1, forma] = st.dataset[ritto.matches ? "v2" : "o"].split(" ").map(Number), W = im.clientWidth, H = im.clientHeight;
+    const w = Math.max(W, H * forma), h = w / forma, X = (W - w) / 2 + (x0 + x1) / 2 * w, Y = (H - h) / 2 + (y0 + y1) / 2 * h; // dove sta lo schermo, con l'immagine che riempie la finestra
+    const k = Math.max(W / ((x1 - x0) * w), H / ((y1 - y0) * h)) * 1.08, passi = 24, tappe = [];
+    // ingrandimento a passo costante per l'occhio: a ogni istante cresce della stessa proporzione, con partenza e arrivo morbidi
+    for (let i = 0; i <= passi; i++) { const q = i / passi, e = q * q * (3 - 2 * q), z = k ** e, m = k > 1 ? (z - 1) / (k - 1) * k / z : 0; tappe.push({ transform: `translate(${(W / 2 - X) * m}px,${(H / 2 - Y) * m}px) scale(${z})` }); }
+    im.style.transformOrigin = `${X}px ${Y}px`; im.style.willChange = "transform"; film && film.remove();
+    im.animate(tappe, { duration: 1700, fill: "forwards" });
+    setTimeout(() => chiudi(420), 1230);
   }
 
   // mentre il filmato corre si prepara la scrivania: pagina, immagini e copioni
@@ -69,15 +96,18 @@
   async function parti() {
     if (partita) return; partita = true; segna(); st.classList.add("parte");
     const preparo = prepara();
-    if (!film) { await Promise.race([preparo, new Promise(r => setTimeout(r, 1200))]); return VD.fermo ? vai() : chiudi(300); }
-    const limite = setTimeout(() => chiudi(350), 2500); // rete lenta: si aspetta poco, poi si entra comunque
+    if (!film) { await Promise.race([preparo, new Promise(r => setTimeout(r, 1200))]); return VD.fermo ? vai() : avvicina(); }
+    // quasi pronto: si aspetta un attimo che non si nota; altrimenti si parte subito con l'immagine
+    if (!intero && manca < 350) for (let i = 0; i < 25 && !intero; i++) await new Promise(r => setTimeout(r, 20));
+    if (!intero) return avvicina();
+    const limite = setTimeout(avvicina, 600);
     film.addEventListener("ended", () => chiudi(120), { once: true });
     try {
-      await film.play(); clearTimeout(limite);
+      await film.play(); clearTimeout(limite); if (avvicina.via) return;
       const mostra = () => { film.style.opacity = 1; };
       film.requestVideoFrameCallback ? film.requestVideoFrameCallback(mostra) : mostra();
       setTimeout(() => chiudi(350), 6000);
-    } catch { clearTimeout(limite); chiudi(350); }
+    } catch { clearTimeout(limite); avvicina(); }
   }
 
   const ascolta = (n, f, passivo = true) => addEventListener(n, f, { passive: passivo, signal: gesti.signal });
