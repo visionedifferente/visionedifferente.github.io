@@ -45,20 +45,24 @@ html:not(.sp-viva) .vg-foto img{width:auto;height:auto;max-width:100%;max-height
 .sp-viva .vg-foto figure:not(.d) img{display:none}
 .sp-viva .vg-foto img{position:absolute;max-width:none;width:100%;height:100%;object-fit:cover}
 .sp-viva .vg-foto figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.sp-viva .vg-apertura{position:absolute;left:2.5rem;top:6.5rem;color:#1a1a1a}
-.vg .sp-scorri{position:absolute;left:2.5rem;bottom:calc(100lvh - 100dvh + 2rem);color:#1a1a1a;transition:opacity .4s linear}
+.sp-viva .vg-apertura{position:absolute;left:2.5rem;top:6.5rem;margin-top:var(--sb,0px);color:#1a1a1a}
+.vg .sp-scorri{position:absolute;left:2.5rem;bottom:calc(var(--sb,0px) + 100lvh - 100dvh + 2rem);color:#1a1a1a;transition:opacity .4s linear}
 .vg .sp-scorri i{background:rgba(0,0,0,.3)}
 html:not(.vg-chiara) .vg .sp-scorri,.vg-corre .vg .sp-scorri{opacity:0}
 .vg-basso{position:absolute;left:0;right:0;bottom:calc(100lvh - 100dvh);display:flex;justify-content:space-between;align-items:flex-end;padding:0 2.5rem calc(2rem + env(safe-area-inset-bottom));pointer-events:none;transition:opacity .5s linear}
 .vg-basso.via{opacity:0}
-@media (pointer:coarse){.vg-basso{position:fixed;bottom:0}} /* scende insieme alla barra del telefono; a fine pagina lo sposta viaggio.js */
+/* telefono: la pagina sta ferma e comanda il dito; --sb è quanto la scena prosegue sotto l'ora e sotto la barra del browser. Niente elementi fissi: Safari ci metterebbe una banda */
+.vg-dito,.vg-dito body{touch-action:pan-x pinch-zoom;overscroll-behavior:none;background:#000}.vg-dito.vg-chiara,.vg-dito.vg-chiara body{background:#fff}
+.vg-dito.sp-viva .vg-palco{position:relative;height:calc(100vh + 2*var(--sb));height:calc(100lvh + 2*var(--sb));-webkit-user-select:none;user-select:none}
+.vg-dito .sp-barra{position:absolute;top:var(--sb)}
+.vg-dito .vg-basso{bottom:var(--fondo,calc(var(--sb) + 100lvh - 100dvh))}.vg-dito .vg .sp-scorri{bottom:calc(var(--fondo,0px) + 1rem)}
 .vg-dove{font-size:var(--c-lungo);line-height:1.35;text-shadow:0 0 .25rem rgba(0,0,0,.45),0 0 1rem rgba(0,0,0,.6);transition:opacity .25s linear}
 .vg-dove span{color:#fff}
 .vg-dove.muta{opacity:0}
 /* un velo in alto e in basso, perché le scritte si leggano anche sulle foto chiare; in alto se ne va insieme ai tasti */
 .sp-viva .vg-palco::before,.sp-viva .vg-palco::after{content:"";position:absolute;z-index:1;left:0;right:0;pointer-events:none;transition:opacity .4s linear}
-.sp-viva .vg-palco::before{top:0;height:8rem;background:linear-gradient(rgba(0,0,0,.42),transparent)}
-.sp-viva .vg-palco::after{bottom:0;height:15rem;background:linear-gradient(transparent,rgba(0,0,0,.5))}
+.sp-viva .vg-palco::before{top:0;height:calc(8rem + var(--sb,0px));background:linear-gradient(rgba(0,0,0,.42),transparent)}
+.sp-viva .vg-palco::after{bottom:0;height:calc(15rem + var(--sb,0px));background:linear-gradient(transparent,rgba(0,0,0,.5))}
 .vg-chiara .vg-palco::before,.vg-chiara .vg-palco::after,.vg-corre .vg-palco::before{opacity:0}
 .vg-apertura,.vg-basso,.vg .sp-scorri{z-index:2}
 /* mentre si scorre, il ritorno alle fotografie e la lingua vanno in trasparenza */
@@ -120,7 +124,7 @@ html:not(.sp-viva) .at figcaption{margin-top:.75rem}
 @media (max-width:600px){
   .sp-barra{padding-inline:1.25rem}.sp-piede{padding-inline:1.25rem;flex-direction:column}
   html:not(.sp-viva) .at-ingresso h1{font-size:3.25rem}.vg-apertura h1{font-size:2.75rem}
-  .sp-viva .vg-apertura{left:1.25rem;right:1.25rem;top:4.75rem}.vg-apertura p{margin-top:.75rem}.vg .sp-scorri{left:50%;translate:-50%;bottom:calc(100lvh - 100dvh + 1rem);font-size:0;gap:0}.sp-viva .vg-mondo img{top:auto;bottom:0;width:100%;height:auto}
+  .sp-viva .vg-apertura{left:1.25rem;right:1.25rem;top:4.75rem}.vg-apertura p{margin-top:.75rem}.vg .sp-scorri{left:50%;translate:-50%;bottom:calc(var(--sb,0px) + 100lvh - 100dvh + 1rem);font-size:0;gap:0}.sp-viva .vg-mondo img{top:auto;bottom:0;width:100%;height:auto}
   html:not(.sp-viva) :is(.vg-palco,.at-mondo){padding-inline:1.25rem}
   .vg-basso{padding-inline:1.25rem;gap:1rem}.vg-mappa{width:8.5rem;flex:none}
   html:not(.sp-viva) .at-titolo h2{font-size:2.5rem}
