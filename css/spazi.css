@@ -24,7 +24,6 @@ html:not(.sp-viva) :is(.sp-scorri,.vg-basso,.at-didascalia,.at-capitoli){display
 .vg-apertura h1{font-size:4.25rem;letter-spacing:-.05em;line-height:.98}
 .vg-apertura p{margin-top:1.25rem;font-size:var(--c-lungo)}
 .vg-apertura .vg-negri{font-size:var(--c-testo);line-height:1.5}
-.vg-negri a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 html:not(.sp-viva) .vg-palco{display:flex;flex-direction:column;gap:4rem;padding:7rem 2.5rem 4rem}
 html:not(.sp-viva) .vg-apertura{order:-2}
 html:not(.sp-viva) .vg-mondo{order:-1}
@@ -47,11 +46,12 @@ html:not(.sp-viva) .vg-foto img{width:auto;height:auto;max-width:100%;max-height
 .sp-viva .vg-foto img{position:absolute;max-width:none;width:100%;height:100%;object-fit:cover}
 .sp-viva .vg-foto figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sp-viva .vg-apertura{position:absolute;left:2.5rem;top:6.5rem;color:#1a1a1a}
-.vg .sp-scorri{position:absolute;left:2.5rem;bottom:calc(100lvh - 100svh + 2rem);color:#1a1a1a;transition:opacity .4s linear}
+.vg .sp-scorri{position:absolute;left:2.5rem;bottom:calc(100lvh - 100dvh + 2rem);color:#1a1a1a;transition:opacity .4s linear}
 .vg .sp-scorri i{background:rgba(0,0,0,.3)}
 html:not(.vg-chiara) .vg .sp-scorri,.vg-corre .vg .sp-scorri{opacity:0}
-.vg-basso{position:absolute;left:0;right:0;bottom:calc(100lvh - 100svh);display:flex;justify-content:space-between;align-items:flex-end;padding:0 2.5rem calc(2rem + env(safe-area-inset-bottom));pointer-events:none;transition:opacity .5s linear}
+.vg-basso{position:absolute;left:0;right:0;bottom:calc(100lvh - 100dvh);display:flex;justify-content:space-between;align-items:flex-end;padding:0 2.5rem calc(2rem + env(safe-area-inset-bottom));pointer-events:none;transition:opacity .5s linear}
 .vg-basso.via{opacity:0}
+@media (pointer:coarse){.vg-basso{position:fixed;bottom:0}} /* scende insieme alla barra del telefono; a fine pagina lo sposta viaggio.js */
 .vg-dove{font-size:var(--c-lungo);line-height:1.35;text-shadow:0 0 .25rem rgba(0,0,0,.45),0 0 1rem rgba(0,0,0,.6);transition:opacity .25s linear}
 .vg-dove span{color:#fff}
 .vg-dove.muta{opacity:0}
@@ -110,7 +110,7 @@ html:not(.sp-viva) .at figcaption{margin-top:.75rem}
 .sp-viva .at-ingresso p{font-size:max(15px,calc(19*var(--u)));max-width:32em}
 .sp-viva .at-ingresso .sp-scorri{position:absolute;left:50%;bottom:calc(40*var(--u) + var(--e,0px)*.62);translate:-50%}
 .sp-viva :is(.at-titolo,.at-ingresso){background-image:radial-gradient(70% 75% at 42% 48%,rgba(255,246,232,.14),rgba(255,246,232,.05) 55%,transparent 100%)}
-.at-capitoli{position:absolute;z-index:4;left:0;right:0;bottom:calc(100lvh - 100svh);display:flex;justify-content:center;gap:0 2rem;padding:.5rem 2.5rem calc(1rem + env(safe-area-inset-bottom));font-size:max(13px,.8125rem);color:var(--grigio);background:linear-gradient(transparent,rgba(8,8,8,.85) 60%)}
+.at-capitoli{position:absolute;z-index:4;left:0;right:0;bottom:calc(100lvh - 100dvh);display:flex;justify-content:center;gap:0 2rem;padding:.5rem 2.5rem calc(1rem + env(safe-area-inset-bottom));font-size:max(13px,.8125rem);color:var(--grigio);background:linear-gradient(transparent,rgba(8,8,8,.85) 60%)}
 .at-capitoli{transition:opacity .4s linear}.in-ingresso .at-capitoli:not(:focus-within){opacity:0}
 .at-capitoli a{display:flex;align-items:center;min-height:44px;transition:color var(--t1)}
 .at-capitoli a[aria-current]{color:#fff}
@@ -120,14 +120,14 @@ html:not(.sp-viva) .at figcaption{margin-top:.75rem}
 @media (max-width:600px){
   .sp-barra{padding-inline:1.25rem}.sp-piede{padding-inline:1.25rem;flex-direction:column}
   html:not(.sp-viva) .at-ingresso h1{font-size:3.25rem}.vg-apertura h1{font-size:2.75rem}
-  .sp-viva .vg-apertura{left:1.25rem;right:1.25rem;top:4.75rem}.vg-apertura p{margin-top:.75rem}.vg .sp-scorri{left:50%;translate:-50%;bottom:calc(100lvh - 100svh + 1rem);font-size:0;gap:0}.sp-viva .vg-mondo img{top:auto;bottom:0;width:100%;height:auto}
+  .sp-viva .vg-apertura{left:1.25rem;right:1.25rem;top:4.75rem}.vg-apertura p{margin-top:.75rem}.vg .sp-scorri{left:50%;translate:-50%;bottom:calc(100lvh - 100dvh + 1rem);font-size:0;gap:0}.sp-viva .vg-mondo img{top:auto;bottom:0;width:100%;height:auto}
   html:not(.sp-viva) :is(.vg-palco,.at-mondo){padding-inline:1.25rem}
   .vg-basso{padding-inline:1.25rem;gap:1rem}.vg-mappa{width:8.5rem;flex:none}
   html:not(.sp-viva) .at-titolo h2{font-size:2.5rem}
 }
 /* schermi stretti: una foto alla volta, la didascalia sta ferma in basso e i capitoli diventano cinque punti */
 .stretta .at-parete figcaption{display:none}
-.stretta .at-didascalia{display:block;position:absolute;z-index:4;left:1.25rem;right:1.25rem;bottom:calc(100lvh - 100svh + 4.25rem + env(safe-area-inset-bottom));font-size:var(--c-lungo);line-height:1.35;transition:opacity .25s linear}
+.stretta .at-didascalia{display:block;position:absolute;z-index:4;left:1.25rem;right:1.25rem;bottom:calc(100lvh - 100dvh + 4.25rem + env(safe-area-inset-bottom));font-size:var(--c-lungo);line-height:1.35;transition:opacity .25s linear}
 .stretta .at-didascalia.muta{opacity:0}
 .stretta .at-capitoli{gap:0;padding-inline:1rem;justify-content:flex-start;background:none}
 .stretta .at-capitoli a{width:44px;font-size:0;justify-content:center}
@@ -136,7 +136,7 @@ html:not(.sp-viva) .at figcaption{margin-top:.75rem}
 /* da vicino, con un clic: resta solo la foto, con la sua didascalia ferma in basso */
 .vicino .at-parete figcaption,.vicino .at-capitoli{opacity:0;pointer-events:none}
 .sp-viva .at-parete figcaption{transition:opacity .25s linear}
-html:not(.stretta) .vicino .at-didascalia{display:block;position:absolute;z-index:4;left:0;right:0;bottom:calc(100lvh - 100svh + 1.5rem);text-align:center;font-size:var(--c-testo);line-height:1.35}
+html:not(.stretta) .vicino .at-didascalia{display:block;position:absolute;z-index:4;left:0;right:0;bottom:calc(100lvh - 100dvh + 1.5rem);text-align:center;font-size:var(--c-testo);line-height:1.35}
 /* telefono girato */
 .bassa .at-capitoli{display:none}.bassa .at-didascalia{bottom:calc(1rem + env(safe-area-inset-bottom));left:2.5rem}
 .bassa .at-sala::after{height:7rem}

@@ -144,6 +144,10 @@
   addEventListener("touchstart", () => { dito = true; }, { passive: true });
   for (const e of ["touchend", "touchcancel"]) addEventListener(e, ev => { dito = ev.touches.length > 0; clearTimeout(ferma); ferma = setTimeout(assesta, 140); }, { passive: true });
   addEventListener("resize", () => misura(true));
+  if (matchMedia("(pointer:coarse)").matches) { // sul telefono luogo e mappa stanno sul bordo visibile; a fine pagina salgono con l'ultima foto
+    let su = 0; const fondo = () => { const d = Math.min(0, Math.round(palco.getBoundingClientRect().bottom - innerHeight)); if (d !== su) basso.style.translate = `0 ${su = d}px`; };
+    for (const e of ["scroll", "resize"]) addEventListener(e, fondo, { passive: true }); fondo();
+  }
   const TASTI = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
   addEventListener("keydown", ev => {
     let d = TASTI[ev.key]; if (!d || ev.altKey || ev.metaKey || ev.ctrlKey || (ev.key === " " && ev.target.closest("a,button"))) return; if (ev.key === " " && ev.shiftKey) d = -1;
